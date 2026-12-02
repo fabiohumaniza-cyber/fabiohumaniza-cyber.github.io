@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-inicio="gestor"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAMU Águas de Lindóia · painel do gestor</title>
+<style>
+/* Layout: equipe usa coluna única de celular com barra inferior; gestão usa barra lateral + painéis largos de computador. */
+:root{
+  --paper:#F2F4F3; --card:#FFFFFF; --ink:#16222C; --muted:#5D6B76; --line:#DCE2E4; --soft:#E9EDEE;
+  --accent:#D9480F; --accent-ink:#FFFFFF; --accent-soft:#FDE9DF; --navy:#12283A; --navy-ink:#EAF1F6;
+  --ok:#1F8A4C; --ok-bg:#DDF3E5; --folga:#B98900; --folga-bg:#FFF1BF; --ferias:#C62828; --ferias-bg:#FBDCDC;
+  --atest:#D9730D; --atest-bg:#FFE3C4; --troca:#1C64C8; --troca-bg:#DCE9FB; --lic:#6D4BB5; --lic-bg:#E9E1F8;
+  --noite:#17605A; --noite-bg:#D5EEEB; --neutro:#4E5E69; --neutro-bg:#E3E8EA;
+  --display:"Bahnschrift","Roboto Condensed","DIN Alternate","Arial Narrow",Arial,sans-serif; --body:system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+  --r:12px; --shadow:0 1px 2px rgba(18,40,58,.06),0 6px 18px rgba(18,40,58,.06);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --paper:#0E161C; --card:#18232C; --ink:#E8EEF1; --muted:#9AA8B2; --line:#2A3843; --soft:#202D37;
+  --accent:#FF7A3D; --accent-ink:#1A0E06; --accent-soft:#3A2114; --navy:#0A1218; --navy-ink:#DDE7EE;
+  --ok:#5BD08A; --ok-bg:#163A26; --folga:#F0C64A; --folga-bg:#40350F; --ferias:#FF8A84; --ferias-bg:#451A1A;
+  --atest:#FFAA5C; --atest-bg:#45290F; --troca:#7FB2FF; --troca-bg:#152C4D; --lic:#BBA2F2; --lic-bg:#2C2248;
+  --noite:#6FD3C9; --noite-bg:#12393A; --neutro:#AEBBC4; --neutro-bg:#26333D; --shadow:0 1px 2px rgba(0,0,0,.4);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --paper:#0E161C; --card:#18232C; --ink:#E8EEF1; --muted:#9AA8B2; --line:#2A3843; --soft:#202D37;
+  --accent:#FF7A3D; --accent-ink:#1A0E06; --accent-soft:#3A2114; --navy:#0A1218; --navy-ink:#DDE7EE;
+  --ok:#5BD08A; --ok-bg:#163A26; --folga:#F0C64A; --folga-bg:#40350F; --ferias:#FF8A84; --ferias-bg:#451A1A;
+  --atest:#FFAA5C; --atest-bg:#45290F; --troca:#7FB2FF; --troca-bg:#152C4D; --lic:#BBA2F2; --lic-bg:#2C2248;
+  --noite:#6FD3C9; --noite-bg:#12393A; --neutro:#AEBBC4; --neutro-bg:#26333D; --shadow:0 1px 2px rgba(0,0,0,.4);}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;margin:0;text-wrap:balance;line-height:1.1}
+h1{font-size:30px} h2{font-size:23px} h3{font-size:18px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+p{margin:0} .muted{color:var(--muted)} .small{font-size:13.5px} .num{font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--troca);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.dark{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:34px;padding:5px 11px;font-size:14px;border-radius:8px}
+.btn.danger{color:var(--ferias);border-color:var(--ferias)}
+.btn.block{width:100%}
+.btn.big{min-height:62px;font-family:var(--display);font-size:24px;letter-spacing:.04em;text-transform:uppercase}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select,.field textarea,.inp{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.field textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.row>.grow{flex:1 1 160px;min-width:0}
+.stack{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--neutro-bg);color:var(--neutro)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--atest-bg);color:var(--atest)}
+.pill.bad{background:var(--ferias-bg);color:var(--ferias)} .pill.info{background:var(--troca-bg);color:var(--troca)}
+.pill.folga{background:var(--folga-bg);color:var(--folga)}
+.code{display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.03em;border-radius:6px;padding:1px 6px;min-width:34px}
+.k-dia{background:var(--ok-bg);color:var(--ok)} .k-noite{background:var(--noite-bg);color:var(--noite)}
+.k-folga{background:var(--folga-bg);color:var(--folga)} .k-ferias{background:var(--ferias-bg);color:var(--ferias)}
+.k-atest{background:var(--atest-bg);color:var(--atest)} .k-troca{background:var(--troca-bg);color:var(--troca)}
+.k-lic{background:var(--lic-bg);color:var(--lic)} .k-neutro{background:var(--neutro-bg);color:var(--neutro)}
+.k-falta{background:var(--ferias);color:#fff}
+.k-vazio{background:transparent;color:var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:4px;display:inline-block}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+.banner{border-radius:10px;padding:10px 14px;background:var(--atest-bg);color:var(--ink);border-left:5px solid var(--atest);font-size:14.5px}
+.banner.info{background:var(--troca-bg);border-left-color:var(--troca)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;white-space:nowrap}
+.scroll-x{overflow-x:auto}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--soft)}
+
+/* Login */
+.login{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.login .brand{background:var(--navy);color:var(--navy-ink);padding:48px 44px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;position:relative;overflow:hidden}
+.login .brand:before{content:"";position:absolute;inset:auto -80px -120px auto;width:420px;height:420px;border-radius:50%;border:56px solid var(--accent);opacity:.9}
+.login .brand .n192{font-family:var(--display);font-weight:800;font-size:120px;line-height:.85;color:var(--accent)}
+.login .brand h1{font-size:40px;color:#fff}
+.login .brand ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;position:relative}
+.login .brand li{display:flex;gap:12px;align-items:baseline;font-size:15px}
+.login .brand li b{font-family:var(--display);font-size:19px;min-width:52px;color:#fff}
+.login .form{display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.login .form .box{width:100%;max-width:380px}
+@media(max-width:820px){.login{grid-template-columns:1fr}.login .brand{padding:26px 22px}.login .brand .n192{font-size:72px}.login .brand h1{font-size:28px}.login .brand ol{display:none}.login .brand:before{width:220px;height:220px;border-width:30px;inset:-70px -70px auto auto}}
+
+/* Equipe (celular) */
+.staff{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.topbar{background:var(--navy);color:var(--navy-ink);padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.topbar .who{flex:1;min-width:0}
+.topbar .who b{display:block;font-family:var(--display);font-size:21px;line-height:1.1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .who span{font-size:13px;opacity:.8}
+.badge192{font-family:var(--display);font-weight:800;background:var(--accent);color:#fff;border-radius:8px;padding:4px 9px;font-size:20px}
+.staff main{flex:1;padding:16px 16px 96px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .in{display:flex;width:100%;max-width:560px}
+.tabbar button{flex:1;border:0;background:none;padding:8px 2px 9px;font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;min-height:56px}
+.tabbar button svg{width:23px;height:23px}
+.tabbar button.on{color:var(--accent)}
+.tabbar button.on:before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;background:var(--accent);border-radius:0 0 3px 3px}
+.count{background:var(--accent);color:var(--accent-ink);border-radius:999px;font-size:11px;font-weight:700;padding:0 6px;min-width:18px;text-align:center}
+.tabbar .count{position:absolute;top:5px;left:54%}
+.clock{font-family:var(--display);font-weight:700;font-size:54px;line-height:1;font-variant-numeric:tabular-nums}
+.shift{display:flex;gap:14px;align-items:center}
+.shift .big{font-family:var(--display);font-weight:800;font-size:34px;border-radius:10px;padding:6px 12px;line-height:1}
+.steps{display:flex;flex-direction:column}
+.step{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step .mk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--muted)}
+.step.done .mk{background:var(--ok);border-color:var(--ok);color:#fff}
+.step .tx{flex:1;min-width:0} .step .tx b{display:block}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .wd{font-size:12px;text-align:center;color:var(--muted);font-weight:600;text-transform:uppercase}
+.cal .d{border-radius:9px;min-height:54px;padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;background:var(--soft);font-size:12px;border:2px solid transparent}
+.cal .d .n{font-weight:700;font-variant-numeric:tabular-nums}
+.cal .d .c{font-family:var(--display);font-weight:700;font-size:14px;text-align:right}
+.cal .d.today{border-color:var(--ink)}
+.cal .d.blank{background:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{flex:1;border:0;background:none;padding:9px 10px;font-weight:600;min-height:42px;color:var(--muted)}
+.seg button.on{background:var(--navy);color:var(--navy-ink)}
+/* Checklist */
+.ck-group{border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.ck-group>header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--soft)}
+.ck-group>header h3{flex:1;color:var(--ink);font-size:17px}
+.ck-item{padding:11px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.ck-item .nm{font-weight:600}
+.ck-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ck-opts button{border:1.5px solid var(--line);background:var(--card);border-radius:9px;min-height:44px;font-weight:700;font-size:14.5px;color:var(--muted)}
+.ck-opts button.on[data-s="ok"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.ck-opts button.on[data-s="rep"]{background:var(--troca);border-color:var(--troca);color:#fff}
+.ck-opts button.on[data-s="nc"]{background:var(--ferias);border-color:var(--ferias);color:#fff}
+.ck-item .obs{display:none}
+.ck-item.need .obs{display:block}
+.progress{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--ok);width:0;transition:width .2s}
+.sticky-send{position:sticky;bottom:72px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:0 -4px 18px rgba(18,40,58,.12);display:flex;flex-direction:column;gap:8px}
+.list{display:flex;flex-direction:column}
+.list .li{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.list .li:last-child{border-bottom:0}
+.list .li .g{flex:1;min-width:0}
+.list .li .g b{display:block}
+
+/* Gestão (computador) */
+.mgr{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.side{background:var(--navy);color:var(--navy-ink);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto}
+.side .logo{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.side .logo b{font-family:var(--display);font-size:20px;line-height:1.05;color:#fff}
+.side .logo small{display:block;font-size:12px;opacity:.75;font-family:var(--body);font-weight:400}
+.side button.nav{border:0;background:none;color:inherit;text-align:left;padding:10px 12px;border-radius:9px;font-weight:600;display:flex;align-items:center;gap:10px;opacity:.82}
+.side button.nav svg{width:19px;height:19px;flex:none}
+.side button.nav:hover{background:rgba(255,255,255,.07);opacity:1}
+.side button.nav.on{background:var(--accent);color:#fff;opacity:1}
+.side button.nav .count{margin-left:auto;background:#fff;color:var(--accent)}
+.side .foot{margin-top:auto;padding:12px 8px 0;font-size:13px;display:flex;flex-direction:column;gap:8px}
+.mgr main{padding:26px 30px 60px;min-width:0}
+.head{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.head .t{flex:1;min-width:200px}
+.head .t p{color:var(--muted);margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;border-top:4px solid var(--line)}
+.kpi b{display:block;font-family:var(--display);font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--muted);font-weight:600}
+.kpi.a{border-top-color:var(--accent)} .kpi.g{border-top-color:var(--ok)} .kpi.b{border-top-color:var(--troca)} .kpi.r{border-top-color:var(--ferias)} .kpi.y{border-top-color:var(--folga)}
+.cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid td,.grid th{padding:3px 2px;text-align:center;border:1px solid var(--line);font-size:13px}
+.grid th.nm,.grid td.nm{text-align:left;padding:5px 10px;white-space:nowrap;position:sticky;left:0;background:var(--card);z-index:1;font-weight:600;font-size:14px;max-width:210px;overflow:hidden;text-overflow:ellipsis}
+.grid th.we{background:var(--soft)} .grid th.hoje{background:var(--ink);color:var(--card)}
+.grid td .code{min-width:38px;font-size:13.5px;padding:3px 3px}
+.grid td.ed{cursor:pointer} .grid td.ed:hover{background:var(--soft)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:6px}
+.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;min-width:0}
+.bars .b i{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--ok);min-height:0}
+.bars .b i.x{background:var(--atest)}
+.bars .b i.p{background:var(--line)}
+.bars .b span{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meter{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0} .kv b{font-variant-numeric:tabular-nums}
+@media(max-width:900px){.mgr{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px;align-items:center}.side .logo{padding:0 8px}.side .logo small{display:none}.side button.nav{white-space:nowrap}.side .foot{margin:0;padding:0 8px;flex-direction:row;align-items:center}.side .foot .me{display:none}.mgr main{padding:18px 16px 50px}.cols{grid-template-columns:1fr}}
+
+/* Modal e avisos */
+.modal{position:fixed;inset:0;background:rgba(10,18,24,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal .sheet{background:var(--card);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:16px 16px 0 0;padding:20px;display:flex;flex-direction:column;gap:14px}
+@media(min-width:700px){.modal{align-items:center;padding:20px}.modal .sheet{border-radius:16px}}
+.modal .sheet.wide{max-width:760px}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:10px;z-index:30;font-weight:600;max-width:92%;text-align:center;box-shadow:var(--shadow)}
+.toast.err{background:var(--ferias);color:#fff}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.codes button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);min-height:58px}
+.codes button:hover{border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.net{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:rgba(255,255,255,.14);color:#fff;white-space:nowrap}
+.net.off{background:var(--atest);color:#1a0e06}
+.it-row{display:flex;gap:8px;align-items:center}
+.it-row input{flex:1;min-width:0}
+@media print{.side,.tabbar,.topbar,.noprint,.btn{display:none!important}.mgr{display:block}.mgr main{padding:0}body{background:#fff}.card{box-shadow:none;border:0;padding:0}}
+
+.demobar{position:sticky;top:0;z-index:15;background:var(--accent);display:flex;gap:6px;padding:7px 10px;overflow-x:auto;height:50px;align-items:center}
+.demobar button{border:0;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;white-space:nowrap;background:rgba(255,255,255,.18);color:#fff;min-height:36px}
+.demobar button.on{background:#fff;color:#B33A0A}
+.topbar{top:50px}.side{top:50px;height:calc(100vh - 50px)}
+@media(max-width:900px){.side{height:auto}.side .logo b{display:none}}
+[hidden]{display:none!important}
+#como{max-width:760px;margin:0 auto;padding:22px 16px 60px;display:flex;flex-direction:column;gap:18px}
+#como .lead{font-size:17px;color:var(--muted);max-width:60ch}
+.org{display:flex;flex-direction:column;align-items:center;gap:0}
+.org .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.node{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;width:100%;box-shadow:var(--shadow);border-top:5px solid var(--line)}
+.node h4{margin:0 0 4px;font-family:var(--display);font-size:20px;line-height:1.1}
+.node p,.node li{font-size:14.5px;color:var(--muted)}
+.node ul{margin:6px 0 0;padding-left:18px}
+.node.cel{border-top-color:var(--ok)} .node.srv{border-top-color:var(--accent);background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.node.srv h4{color:#fff}.node.srv p,.node.srv li{color:var(--navy-ink);opacity:.9}
+.node.ges{border-top-color:var(--troca)}
+.seta{display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:13px;font-weight:600;padding:6px 0;text-align:center;gap:2px}
+.seta:before,.seta:after{content:"";width:2px;height:12px;background:var(--muted)}
+.seta.volta{color:var(--troca)}.seta.volta:before,.seta.volta:after{background:var(--troca)}
+.linha{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;counter-reset:p}
+.linha div{flex:1 0 118px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;counter-increment:p}
+.linha div:before{content:counter(p);display:flex;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-bottom:6px}
+.linha b{display:block}
+</style></head><body>
+<nav class="demobar" aria-label="Demonstração"><button data-aba="como" class="on">Como funciona</button><button data-aba="condutor">Celular · condutor</button><button data-aba="enfermagem">Celular · enfermagem</button><button data-aba="gestor">Painel do gestor</button></nav>
+<section id="como">
+  <div><h1>Sistema da base SAMU 192 Águas de Lindóia</h1><p class="lead" style="margin-top:8px">Escala, ponto, trocas de plantão e checklist da viatura. A equipe usa no celular; a gestão acompanha tudo no computador da base. Toque nas abas laranja para experimentar cada lado.</p></div>
+  <div class="banner info">Esta página é uma demonstração: os nomes e registros são de exemplo e nada do que você fizer aqui é gravado.</div>
+  <h3>Quem fala com quem</h3>
+  <div class="org">
+    <div class="pair"><div class="node cel"><h4>Celular do condutor</h4><ul><li>Entrada e saída</li><li>Checklist mecânico da viatura</li><li>Escala e trocas</li></ul></div>
+      <div class="node cel"><h4>Celular da enfermagem</h4><ul><li>Entrada e saída</li><li>Checklist de materiais</li><li>Escala e trocas</li></ul></div></div>
+    <div class="seta">Wi-Fi da base<span style="font-weight:400">sem sinal, o registro fica guardado no celular e segue depois</span></div>
+    <div class="node srv"><h4>Computador da base</h4><p>Servidor em Python com o banco de dados. Guarda profissionais, escala, ponto, checklists, trocas e afastamentos.</p></div>
+    <div class="seta">mostra tudo em tempo real</div>
+    <div class="node ges"><h4>Painel do gestor</h4><ul><li>Verificação do dia: quem entrou, quem fez checklist, o que foi reposto, problemas em aberto</li><li>Estatística completa de cada profissional</li><li>Escala, faltas, folgas, férias, atestados e aprovação de trocas</li><li>Cadastro de profissionais e dos itens do checklist</li></ul></div>
+    <div class="seta volta">o que o gestor muda volta para os celulares<span style="font-weight:400">itens do checklist, escala e aprovações</span></div>
+    <div class="pair"><div class="node cel"><h4>Equipe</h4><p>Vê a escala atualizada e a lista nova de itens no próximo checklist.</p></div><div class="node cel"><h4>Relatórios</h4><p>Ponto mensal com horas normais e extras, em planilha ou PDF.</p></div></div>
+  </div>
+  <h3>Rotina de um plantão</h3>
+  <div class="linha"><div><b>5h45</b>Login no celular</div><div><b>5h50</b>Registrar entrada</div><div><b>5h55</b>Checklist de entrada</div><div><b>6h00</b>Plantão</div><div><b>Final</b>Checklist de saída</div><div><b>Final</b>Registrar saída</div></div>
+  <div class="row"><button class="btn primary grow" data-aba="condutor">Ver o celular da equipe</button><button class="btn dark grow" data-aba="gestor">Ver o painel do gestor</button></div>
+</section>
+<div id="app" hidden></div><div id="modal"></div>
+<script type="application/json" id="seed">{"profissionais":{"c01":{"id":"c01","nome":"Marcos Antunes Ribeiro","cat":"condutor","funcao":"Condutor socorrista","usuario":"marcos.ribeiro"},"c02":{"id":"c02","nome":"Diego Farias Lopes","cat":"condutor","funcao":"Condutor socorrista","usuario":"diego.lopes"},"c03":{"id":"c03","nome":"Renato Sales Pires","cat":"condutor","funcao":"Condutor socorrista","usuario":"renato.pires"},"c04":{"id":"c04","nome":"Paulo Henrique Matos","cat":"condutor","funcao":"Condutor socorrista","usuario":"paulo.matos"},"c05":{"id":"c05","nome":"Sérgio Nunes Prado","cat":"condutor","funcao":"Condutor socorrista","usuario":"sergio.prado"},"c06":{"id":"c06","nome":"Valdir Campos Reis","cat":"condutor","funcao":"Condutor socorrista","usuario":"valdir.reis"},"c07":{"id":"c07","nome":"Fábio Teles Moura","cat":"condutor","funcao":"Condutor socorrista","usuario":"fabio.moura"},"c08":{"id":"c08","nome":"André Luís Barros","cat":"condutor","funcao":"Condutor socorrista","usuario":"andre.barros"},"c09":{"id":"c09","nome":"Leandro Cruz Vidal","cat":"condutor","funcao":"Condutor socorrista","usuario":"leandro.vidal"},"c10":{"id":"c10","nome":"Rogério Pinto Leal","cat":"condutor","funcao":"Condutor socorrista","usuario":"rogerio.leal"},"c11":{"id":"c11","nome":"Caio Mendes Rocha","cat":"condutor","funcao":"Condutor socorrista","usuario":"caio.rocha"},"c12":{"id":"c12","nome":"Edson Braga Neves","cat":"condutor","funcao":"Condutor socorrista","usuario":"edson.neves"},"c13":{"id":"c13","nome":"Murilo Dantas Sá","cat":"condutor","funcao":"Condutor socorrista","usuario":"murilo.sa"},"cx":{"id":"cx","nome":"EXTRA (cobertura)","cat":"condutor","vaga":true},"e01":{"id":"e01","nome":"Helena Duarte Paiva","cat":"enfermagem","funcao":"Enfermeira RT","usuario":"helena.paiva","gestor":true},"e02":{"id":"e02","nome":"Bruno César Lima","cat":"enfermagem","funcao":"Enfermagem","usuario":"bruno.lima"},"e03":{"id":"e03","nome":"Jonas Freitas Melo","cat":"enfermagem","funcao":"Enfermagem","usuario":"jonas.melo"},"e04":{"id":"e04","nome":"Camila Rezende Luz","cat":"enfermagem","funcao":"Enfermagem","usuario":"camila.luz"},"e05":{"id":"e05","nome":"Marta Queiroz Alves","cat":"enfermagem","funcao":"Enfermagem","usuario":"marta.alves"},"e06":{"id":"e06","nome":"Silvia Torres Maia","cat":"enfermagem","funcao":"Enfermagem","usuario":"silvia.maia","hIni":"12:00","hFim":"00:00"},"e07":{"id":"e07","nome":"Lúcia Barreto Gomes","cat":"enfermagem","funcao":"Enfermagem","usuario":"lucia.gomes","hIni":"12:00","hFim":"00:00"},"e08":{"id":"e08","nome":"Érica Vasques Pena","cat":"enfermagem","funcao":"Enfermagem","usuario":"erica.pena","hIni":"07:00","hFim":"12:00"},"e09":{"id":"e09","nome":"Tales Moreira Dias","cat":"enfermagem","funcao":"Enfermagem","usuario":"tales.dias"}},"escala":{"c01_2026-10":{"pid":"c01","ym":"2026-10","dias":{"1":"D3D","3":"D3D","5":"D3D","7":"D3D","9":"D3D","11":"D3D","13":"D3D","15":"D3D","17":"D3D","19":"D3D","21":"D3D","23":"D3D","25":"D3D","27":"D3D","29":"D3D","31":"D3D"}},"c02_2026-10":{"pid":"c02","ym":"2026-10","dias":{"1":"D11D","3":"D11D","5":"D11D","7":"D11D","9":"D11D","11":"D11D","13":"D11D","15":"D11D","17":"D11D","19":"D11D","21":"D11D","23":"D11D","25":"D11D","27":"D11D","29":"D11D","31":"D11D"}},"c03_2026-10":{"pid":"c03","ym":"2026-10","dias":{"1":"VRS","3":"VRS","5":"VRS","7":"VRS","9":"VRS","11":"VRS","13":"VRS","15":"VRS","17":"VRS","19":"VRS","21":"VRS","23":"VRS","25":"VRS","27":"VRS","29":"VRS","31":"VRS"}},"c04_2026-10":{"pid":"c04","ym":"2026-10","dias":{"2":"D11D","22":"D11D","24":"D11D","26":"D11D","28":"D11D","30":"D11D","4":"FER","5":"FER","6":"FER","7":"FER","8":"FER","9":"FER","10":"FER","11":"FER","12":"FER","13":"FER","14":"FER","15":"FER","16":"FER","17":"FER","18":"FER","19":"FER","20":"FER","21":"FER"}},"c05_2026-10":{"pid":"c05","ym":"2026-10","dias":{"2":"D3D","4":"D3D","6":"D3D","8":"D3D","10":"D3D","12":"D3D","14":"D3D","16":"D3D","18":"D3D","20":"D3D","22":"D3D","24":"D3D","26":"D3D","28":"D3D","30":"D3D"}},"c06_2026-10":{"pid":"c06","ym":"2026-10","dias":{"2":"VRS","4":"VRS","6":"VRS","8":"VRS","10":"VRS","12":"VRS","14":"VRS","16":"VRS","18":"VRS","20":"VRS","22":"VRS","24":"VRS","26":"VRS","28":"VRS","30":"VRS"}},"c07_2026-10":{"pid":"c07","ym":"2026-10","dias":{"1":"D11N","4":"D11D","6":"D11D","8":"D11D","10":"D11D","12":"D11D","14":"D11D","16":"D11D","18":"D11D","21":"D11N","23":"D14N","25":"D11N","27":"D14N","29":"D11N","31":"D14N"}},"c08_2026-10":{"pid":"c08","ym":"2026-10","dias":{"2":"D11N","4":"D14N","6":"D11N","8":"D14N","10":"D11N","12":"D14N","14":"D11N","16":"D14N","18":"D11N","20":"D14N","22":"D11N","24":"D14N","26":"D11N","28":"D14N","30":"D11N"}},"c09_2026-10":{"pid":"c09","ym":"2026-10","dias":{"2":"D3N","4":"D3N","6":"D3N","8":"D3N","10":"D3N","12":"D3N","14":"D3N","16":"D3N","18":"D3N","20":"D3N","22":"D3N","24":"D3N","26":"D3N","28":"D3N","30":"D3N"}},"c10_2026-10":{"pid":"c10","ym":"2026-10","dias":{"2":"D14N","4":"D11N","6":"D14N","8":"D11N","10":"D14N","12":"D11N","14":"D14N","16":"D11N","18":"D14N","20":"D11N","22":"D14N","24":"D11N","26":"D14N","28":"D11N","30":"D14N"}},"c11_2026-10":{"pid":"c11","ym":"2026-10","dias":{"1":"D14N","3":"D11N","5":"D14N","7":"D11N","9":"D14N","11":"D11N","13":"D14N","15":"D11N","17":"D14N","19":"D11N","21":"D14N","23":"D11N","25":"D14N","27":"D11N","29":"D14N","31":"D11N"}},"c12_2026-10":{"pid":"c12","ym":"2026-10","dias":{"3":"FE","5":"D3N","7":"D3N","9":"D3N","11":"D3N","13":"D3N","15":"D3N","17":"D3N","19":"D3N","21":"D3N","23":"D3N","25":"FE","27":"D3N","29":"D3N","31":"D3N"}},"c13_2026-10":{"pid":"c13","ym":"2026-10","dias":{"1":"D3N","3":"D14N","5":"D11N","7":"D14N","9":"D11N","10":"FER","11":"FER","12":"FER","13":"FER","14":"FER","15":"FER","16":"FER","17":"FER","18":"FER","19":"FER","20":"FER","21":"FER","22":"FER","23":"FER","24":"FER","25":"FER","26":"FER","27":"FER","28":"FER","29":"FER","30":"FER","31":"FER"}},"cx_2026-10":{"pid":"cx","ym":"2026-10","dias":{"3":"EXT","11":"EXT","13":"EXT","15":"EXT","17":"EXT","19":"EXT","20":"EXT","25":"EXT"}},"e01_2026-10":{"pid":"e01","ym":"2026-10","dias":{"2":"P","3":"P","4":"P","5":"P","6":"P","7":"P","8":"P","9":"P","10":"P","11":"P","12":"P","13":"P","14":"P","15":"P","16":"P","17":"P","18":"P","19":"P","20":"P","21":"P","22":"P","23":"P","24":"P","25":"P","26":"P","27":"P","28":"P","29":"P","30":"P","31":"P","1":"D3D"}},"e02_2026-10":{"pid":"e02","ym":"2026-10","dias":{"1":"D3D","3":"D3D","5":"D3D","7":"D3D","9":"D3D","11":"D3D"}},"e03_2026-10":{"pid":"e03","ym":"2026-10","dias":{"2":"D3N","4":"D3N","6":"D3N","8":"D3N","10":"D3N","12":"D3N","14":"D3N","16":"D3N","18":"D3N","20":"D3N","22":"D3N","24":"D3N","26":"D3N","28":"D3N","30":"D3N"}},"e04_2026-10":{"pid":"e04","ym":"2026-10","dias":{"2":"D3D","4":"D3D","6":"D3D","8":"D3D","10":"D3D","12":"D3D","14":"D3D","16":"D3D","18":"D3D","20":"D3D","22":"D3D","24":"D3D","26":"D3D","28":"D3D","30":"D3D"}},"e05_2026-10":{"pid":"e05","ym":"2026-10","dias":{"1":"D3N","3":"D3N","5":"D3N","7":"D3N","9":"D3N","11":"D3N","13":"D3N","15":"D3N","17":"D3N","19":"D3N","21":"D3N","23":"D3N","25":"D3N","27":"D3N","29":"D3N","31":"D3N"}},"e06_2026-10":{"pid":"e06","ym":"2026-10","dias":{"1":"D11D","3":"D11D","5":"D11D","7":"D11D","9":"D11D","11":"D11D","13":"D11D","15":"D11D","17":"D11D","19":"D11D","21":"D11D","23":"D11D","25":"D11D","27":"D11D","29":"D11D","31":"D11D"}},"e07_2026-10":{"pid":"e07","ym":"2026-10","dias":{"2":"D11D","4":"D11D","6":"D11D","8":"D11D","10":"D11D","12":"D11D","14":"D11D","16":"D11D","18":"D11D","20":"D11D","22":"D11D","24":"D11D","26":"D11D","28":"D11D","30":"D11D"}},"e08_2026-10":{"pid":"e08","ym":"2026-10","dias":{"1":"D11D","2":"D11D","5":"D11D","6":"D11D","7":"D11D","8":"D11D","9":"D11D","13":"D11D","14":"D11D","15":"D11D","16":"D11D","19":"D11D","20":"D11D","21":"D11D","22":"D11D","23":"D11D","26":"D11D","27":"D11D","28":"D11D","29":"D11D","30":"D11D","3":"F","4":"F","10":"F","11":"F","12":"F","17":"F","18":"F","24":"F","25":"F","31":"F"}},"e09_2026-10":{"pid":"e09","ym":"2026-10","dias":{"1":"LM","2":"LM","3":"LM","4":"LM","5":"LM","6":"LM","7":"LM","8":"LM","9":"LM","10":"LM","11":"D11D","13":"D3D","15":"D3D","17":"D3D","19":"D3D","21":"D3D","23":"D3D","25":"D3D","27":"D3D","29":"D3D","31":"D3D"}}},"config":{"checklist":{"condutor":[{"g":"Documentos e cabine","itens":["Documento do veículo (CRLV)","Cartão de abastecimento","Rádio comunicador / celular da viatura","Painel sem luzes de alerta","Limpeza da cabine"]},{"g":"Motor e fluidos","itens":["Nível de óleo do motor","Água do radiador","Fluido de freio","Água do limpador de para-brisa","Vazamentos visíveis"]},{"g":"Rodagem e freios","itens":["Pneus (calibragem e estado)","Estepe, macaco e chave de roda","Freio de serviço","Freio de estacionamento"]},{"g":"Elétrica e sinalização","itens":["Faróis e lanternas","Setas e pisca-alerta","Luz de freio e de ré","Giroflex","Sirene","Iluminação do salão de atendimento","Bateria"]},{"g":"Segurança","itens":["Extintor (carga e validade)","Triângulo e cones","Cintos de segurança","Portas e travas","Lataria (avarias novas)"]}],"enfermagem":[{"g":"Oxigenoterapia","itens":["Cilindro de O₂ fixo (pressão)","Cilindro de O₂ portátil (pressão)","Fluxômetro e umidificador","Máscaras e cateteres de O₂","Aspirador portátil","Sondas de aspiração"]},{"g":"Vias aéreas e ventilação","itens":["Bolsa-válvula-máscara adulto","Bolsa-válvula-máscara pediátrica e neonatal","Cânulas orofaríngeas (Guedel)","Oxímetro de pulso"]},{"g":"DEA e sinais vitais","itens":["DEA (bateria e pás)","Esfigmomanômetro e estetoscópio","Glicosímetro e fitas","Termômetro"]},{"g":"Imobilização e transporte","itens":["Prancha longa e tirantes","Colares cervicais (todos os tamanhos)","Imobilizador lateral de cabeça","KED","Talas de imobilização","Maca e cintos"]},{"g":"Materiais e curativos","itens":["Gazes e ataduras","Soro fisiológico","Kit parto","Manta térmica","Kit queimadura","Luvas de procedimento"]},{"g":"Biossegurança e limpeza","itens":["EPI (máscara, óculos, avental)","Coletor de perfurocortante","Álcool 70% e desinfetante","Saco de lixo infectante","Limpeza do salão de atendimento"]}]}}}</script>
+<script>
+/* SAMU 192 · Base Águas de Lindóia — tela (celular da equipe + painel do gestor).
+   Conversa com servidor.py. Tudo que é gravado entra numa fila no aparelho e é
+   enviado ao computador da base assim que houver conexão. */
+'use strict';
+
+// ------------------------------------------------------------------ tabelas fixas
+const TURNOS = {
+  D3D:  {ini:'07:00', fim:'19:00', vtr:'Delta 01', n:0, desc:'Delta 01 · dia'},
+  D3N:  {ini:'19:00', fim:'07:00', vtr:'Delta 01', n:1, desc:'Delta 01 · noite'},
+  D11D: {ini:'07:00', fim:'19:00', vtr:'VRS 16',   n:0, desc:'VRS 16 · dia'},
+  D11N: {ini:'19:00', fim:'07:00', vtr:'VRS 16',   n:1, desc:'VRS 16 · noite'},
+  D14D: {ini:'07:00', fim:'19:00', vtr:'VRS 14',   n:0, desc:'VRS 14 · dia'},
+  D14N: {ini:'19:00', fim:'07:00', vtr:'VRS 14',   n:1, desc:'VRS 14 · noite'},
+  VRS:  {ini:'07:00', fim:'19:00', vtr:'VRS',      n:0, desc:'VRS · dia'},
+  P:    {ini:'08:00', fim:'17:00', vtr:'',         n:0, desc:'Expediente RT'},
+  EXT:  {ini:'07:00', fim:'19:00', vtr:'',         n:0, desc:'Plantão extra'}
+};
+const AUS = {
+  F:['Folga','folga'], FE:['FE','folga'], FER:['Férias','ferias'], AT:['Atestado médico','atest'],
+  LM:['Licença médica','atest'], LP:['Licença paternidade','lic'], LN:['Licença nojo','lic'],
+  LG:['Licença gala','lic'], TR:['Treinamento','neutro'], CO:['Convocação','neutro'],
+  FA:['Falta','falta'], TRC:['Trocado','troca']
+};
+const VIATURAS = ['Delta 01','VRS 16','VRS 14'];
+const COMB = ['Reserva','1/4','1/2','3/4','Cheio'];
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const SEM = ['D','S','T','Q','Q','S','S'];
+const CATS = {condutor:'Condutores', enfermagem:'Enfermagem'};
+const PRIMEIRO_MES = '2026-10';
+
+// ------------------------------------------------------------------ utilidades
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
+const hoje = () => ymd(new Date());
+const addDias = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const ymOf = s => s.slice(0, 7);
+const diasNoMes = ym => { const [a, b] = ym.split('-').map(Number); return new Date(a, b, 0).getDate(); };
+const addMes = (ym, n) => { const [a, b] = ym.split('-').map(Number); const d = new Date(a, b - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
+const nomeMes = ym => MESES[+ym.slice(5) - 1] + ' de ' + ym.slice(0, 4);
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const br = s => s.slice(8, 10) + '/' + s.slice(5, 7);
+const brL = s => s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4);
+const hm = iso => { if (!iso) return '—'; const d = new Date(iso); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const fH = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + 'h' + pad(m % 60); };
+const minutos = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+const durH = (ini, fim) => { let m = minutos(fim) - minutos(ini); if (m <= 0) m += 1440; return m / 60; };
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const primeiroNome = n => String(n || '').split(' ')[0];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const vals = o => Object.values(o);
+
+// ------------------------------------------------------------------ estado
+const C = {profissionais:{}, escala:{}, ponto:{}, checklists:{}, trocas:{}, afast:{}, config:{}};
+const S = {token:null, pid:null, ver:0, fila:[], seq:0, online:true, carregado:false, modo:'', view:'', mes:ymOf(hoje()),
+           cat:'condutor', pDia:hoje(), func:null, per:ymOf(hoje()), pProf:'', escVis:'minha', dr:null, ed:null, sujo:false};
+const guarda = {
+  ler(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  por(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  tirar(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+// ------------------------------------------------------------------ conversa com o servidor
+const DEMO = {docs:{}, ver:0};
+function dPut(col, id, data) { DEMO.ver++; DEMO.docs[col + '/' + id] = {col, id, data, ver: DEMO.ver}; }
+async function api(caminho, corpo) {       // demonstração: o "servidor" é a memória desta página
+  if (caminho.startsWith('/api/sync')) { const v = +caminho.split('v=')[1] || 0;
+    return {ver: DEMO.ver, docs: Object.values(DEMO.docs).filter(d => d.ver > v).sort((x, y) => x.ver - y.ver).map(d => ({col: d.col, id: d.id, data: d.data}))}; }
+  if (caminho === '/api/put') { for (const o of corpo.ops) dPut(o.col, o.id, o.data); return {ver: DEMO.ver, recusadas: []}; }
+  if (caminho === '/api/senha_reset') return {ok: true, senha: '1234'};
+  return {ok: true};
+}
+let sincronizando = false;
+async function sincronizar() {
+  if (!S.token || sincronizando) return;
+  sincronizando = true;
+  try {
+    if (S.fila.length) {
+      const lote = S.fila.slice();
+      const r = await api('/api/put', {ops: lote.map(o => ({col:o.col, id:o.id, data:o.data}))});
+      const enviados = new Set(lote.map(o => o.seq));
+      S.fila = S.fila.filter(o => !enviados.has(o.seq)); guarda.por('samu.fila', S.fila);
+      if (r.recusadas && r.recusadas.length) { aviso('O servidor recusou ' + r.recusadas.length + ' alteração(ões).', true); S.ver = 0; for (const k in C) C[k] = {}; }
+    }
+    const r = await api('/api/sync?v=' + S.ver);
+    let mudou = !S.carregado;
+    for (const d of r.docs) {
+      if (!C[d.col] || S.fila.some(o => o.col === d.col && o.id === d.id)) continue;
+      if (JSON.stringify(C[d.col][d.id] ?? null) === JSON.stringify(d.data)) continue;
+      if (d.data === null) delete C[d.col][d.id]; else C[d.col][d.id] = d.data;
+      mudou = true;
+    }
+    S.ver = r.ver; S.carregado = true; conexao(true);
+    if (mudou) desenhar();
+  } catch (e) {
+    if (e.status === 401) sair(true); else conexao(false);
+  } finally { sincronizando = false; }
+}
+function conexao(ok) {
+  S.online = ok;
+  $$('.net').forEach(el => {
+    el.classList.toggle('off', !ok || S.fila.length > 0);
+    el.textContent = ok ? (S.fila.length ? 'Enviando ' + S.fila.length + '…' : 'Sincronizado')
+                        : (S.fila.length ? S.fila.length + ' guardado(s) · sem conexão' : 'Sem conexão com a base');
+  });
+}
+let tSinc = null;
+function gravar(col, id, data) {            // grava no aparelho, põe na fila e tenta enviar
+  if (data === null) delete C[col][id]; else C[col][id] = data;
+  S.fila = S.fila.filter(o => !(o.col === col && o.id === id));
+  S.fila.push({seq: ++S.seq, col, id, data}); guarda.por('samu.fila', S.fila);
+  clearTimeout(tSinc); tSinc = setTimeout(sincronizar, 80);
+  conexao(S.online); desenhar(true);
+}
+
+// ------------------------------------------------------------------ regras do domínio
+const eu = () => C.profissionais[S.pid];
+const souGestor = () => !!(eu() && eu().gestor);
+const profs = cat => vals(C.profissionais).filter(p => !p.removido && (!cat || p.cat === cat))
+  .sort((a, b) => (!!a.vaga - !!b.vaga) || a.nome.localeCompare(b.nome, 'pt'));
+const nomeDe = pid => (C.profissionais[pid] || {}).nome || 'Profissional removido';
+const eTrabalho = code => !!TURNOS[code];
+function classe(code, trocado) {
+  if (trocado) return 'k-troca';
+  if (TURNOS[code]) return TURNOS[code].n ? 'k-noite' : 'k-dia';
+  if (AUS[code]) return 'k-' + AUS[code][1];
+  return 'k-vazio';
+}
+const chip = (code, trocado) => code ? `<span class="code ${classe(code, trocado)}">${esc(code)}</span>` : '';
+function horario(p, code) {
+  const t = TURNOS[code]; if (!t) return null;
+  const proprio = p && p.hIni && p.hFim && !t.n && code !== 'EXT' && code !== 'P';
+  const ini = proprio ? p.hIni : t.ini, fim = proprio ? p.hFim : t.fim;
+  return {ini, fim, h: durH(ini, fim), vtr: t.vtr, desc: t.desc};
+}
+const bruto = (pid, data) => { const e = C.escala[pid + '_' + ymOf(data)]; return e && e.dias ? (e.dias[String(+data.slice(8))] || '') : ''; };
+function efetivo(pid, data) {               // escala do dia já com afastamentos e trocas aprovadas
+  for (const a of vals(C.afast)) if (a.pid === pid && a.status === 'APROVADO' && a.de <= data && data <= a.ate) return {code: a.tipo};
+  for (const t of vals(C.trocas)) if (t.status === 'APROVADA' && t.data === data) {
+    if (t.sai === pid) return {code: 'TRC'};
+    if (t.entra === pid) return {code: t.code, trocado: true};
+  }
+  return {code: bruto(pid, data)};
+}
+const rotulo = code => TURNOS[code] ? TURNOS[code].desc : (AUS[code] ? AUS[code][0] : '');
+const pontoDe = (pid, data) => C.ponto[pid + '_' + data];
+function aberto(pid) {                      // plantão com entrada e ainda sem saída
+  return vals(C.ponto).filter(p => p.pid === pid && p.e && !p.s && Date.now() - new Date(p.e) < 20 * 3600e3)
+    .sort((a, b) => b.e.localeCompare(a.e))[0];
+}
+const checksDe = (pid, data) => vals(C.checklists).filter(c => c.pid === pid && c.data === data);
+const modelo = cat => ((C.config.checklist || {})[cat] || []);
+function horasDoPonto(p, reg) {
+  if (!reg || !reg.e || !reg.s) return {trab: 0, norm: 0, extra: 0};
+  const trab = Math.max(0, (new Date(reg.s) - new Date(reg.e)) / 3600e3);
+  const h = horario(p, reg.code); const prev = h ? h.h : 0;
+  return {trab, norm: Math.min(trab, prev), extra: Math.max(0, trab - prev)};
+}
+function estat(pid, meses) {                // estatística completa de um profissional
+  const p = C.profissionais[pid], hj = hoje();
+  const r = {prev:0, hPrev:0, pres:0, pont:0, atras:0, semReg:0, faltas:0, folgas:0, atest:0, ferias:0, lic:0, trein:0,
+             cedidas:0, assumidas:0, trab:0, norm:0, extra:0, ckE:0, ckS:0, rep:0, nc:0, ncAb:0, itens:0, topRep:{}, topNc:{}, dias:[]};
+  for (const ym of meses) {
+    for (let d = 1; d <= diasNoMes(ym); d++) {
+      const data = ym + '-' + pad(d), ef = efetivo(pid, data), reg = pontoDe(pid, data), h = horario(p, ef.code);
+      const hs = horasDoPonto(p, reg);
+      if (h) {
+        r.prev++; r.hPrev += h.h; if (ef.trocado) r.assumidas++;
+        if (reg && reg.e) {
+          r.pres++;
+          const e = new Date(reg.e), lim = pd(data); lim.setMinutes(minutos(h.ini) + 10);
+          if (e <= lim) r.pont++; else r.atras++;
+        } else if (data < hj) r.semReg++;
+      } else {
+        if (reg && reg.e) r.pres++;
+        const c = ef.code;
+        if (c === 'FA') r.faltas++; else if (c === 'F' || c === 'FE') r.folgas++; else if (c === 'AT' || c === 'LM') r.atest++;
+        else if (c === 'FER') r.ferias++; else if (c === 'LP' || c === 'LN' || c === 'LG') r.lic++;
+        else if (c === 'TR' || c === 'CO') r.trein++; else if (c === 'TRC') r.cedidas++;
+      }
+      r.trab += hs.trab; r.norm += hs.norm; r.extra += hs.extra;
+      r.dias.push({data, code: ef.code, trocado: ef.trocado, reg, prev: h ? h.h : 0, hs});
+    }
+  }
+  for (const c of vals(C.checklists)) if (c.pid === pid && meses.includes(ymOf(c.data))) {
+    if (c.tipo === 'saida') r.ckS++; else r.ckE++;
+    r.itens += c.total || 0;
+    for (const it of c.pend || []) {
+      if (it.s === 'rep') { r.rep++; r.topRep[it.i] = (r.topRep[it.i] || 0) + 1; }
+      else { r.nc++; if (!it.r) r.ncAb++; r.topNc[it.i] = (r.topNc[it.i] || 0) + 1; }
+    }
+  }
+  return r;
+}
+const mesesAte = () => { const l = []; for (let m = PRIMEIRO_MES; m <= ymOf(hoje()); m = addMes(m, 1)) l.push(m); return l; };
+function proximos(pid, n) {
+  const l = []; let d = hoje();
+  for (let i = 0; i < 62 && l.length < n; i++, d = addDias(d, 1)) { const ef = efetivo(pid, d); if (eTrabalho(ef.code)) l.push({data: d, ...ef}); }
+  return l;
+}
+const mesTemEscala = ym => vals(C.escala).some(e => e.ym === ym && e.dias && Object.keys(e.dias).length);
+function projetar(ym) {                     // repete o padrão de 28 dias atrás (12x36 e semanas fecham em 28)
+  const ops = []; const novo = {};
+  const ler = (pid, data) => { const k = pid + '_' + ymOf(data); const src = novo[k] || (C.escala[k] || {}).dias || {}; return src[String(+data.slice(8))] || ''; };
+  for (let m = PRIMEIRO_MES; m < ym; m = addMes(m, 1)) {
+    const alvo = addMes(m, 1); if (mesTemEscala(alvo)) continue;
+    for (const p of profs()) {
+      if (p.vaga) continue; const dias = {};
+      novo[p.id + '_' + alvo] = dias;
+      for (let d = 1; d <= diasNoMes(alvo); d++) {
+        const c = ler(p.id, addDias(alvo + '-' + pad(d), -28));
+        if ((TURNOS[c] && c !== 'EXT') || c === 'F') dias[String(d)] = c;
+      }
+      ops.push([p.id + '_' + alvo, {pid: p.id, ym: alvo, dias, proj: true}]);
+    }
+  }
+  ops.forEach(([id, d]) => gravar('escala', id, d));
+  return ops.length;
+}
+
+// ------------------------------------------------------------------ peças de tela
+const IC = {
+  casa:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  check:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/>',
+  troca:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',
+  mais:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  painel:'<rect x="3" y="3" width="8" height="10" rx="1"/><rect x="13" y="3" width="8" height="6" rx="1"/><rect x="13" y="11" width="8" height="10" rx="1"/><rect x="3" y="15" width="8" height="6" rx="1"/>',
+  equipe:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3 3 0 0 1 0 6M22 20c0-3-1.5-5-4-5.6"/>',
+  relogio:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  ausente:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',
+  lista:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  ferr:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2.1 2.1 0 0 1-3-3z"/><path d="M14 6l3-3"/>'
+};
+const ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const LEGENDA = `<div class="legend">
+  <span><i class="dot" style="background:var(--ok)"></i>Plantão dia</span><span><i class="dot" style="background:var(--noite)"></i>Plantão noite</span>
+  <span><i class="dot" style="background:var(--folga)"></i>Folga</span><span><i class="dot" style="background:var(--ferias)"></i>Férias / falta</span>
+  <span><i class="dot" style="background:var(--atest)"></i>Atestado</span><span><i class="dot" style="background:var(--troca)"></i>Trocado</span>
+  <span><i class="dot" style="background:var(--lic)"></i>Licença</span></div>`;
+const navMes = () => `<div class="row"><button class="btn sm" data-a="mes" data-n="-1" aria-label="Mês anterior">‹</button>
+  <b style="min-width:150px;text-align:center">${cap(nomeMes(S.mes))}</b>
+  <button class="btn sm" data-a="mes" data-n="1" aria-label="Próximo mês">›</button></div>`;
+const segCat = () => `<div class="seg" style="min-width:250px">${Object.entries(CATS).map(([k, v]) => `<button data-a="cat" data-v="${k}" class="${S.cat === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+const stPill = s => `<span class="pill ${s === 'PENDENTE' ? 'warn' : s.startsWith('APROV') ? 'ok' : 'bad'}">${s === 'PENDENTE' ? 'Aguardando' : s.startsWith('APROV') ? 'Aprovado' : 'Recusado'}</span>`;
+let tAviso = null;
+function aviso(msg, erro) {
+  let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.className = 'toast' + (erro ? ' err' : ''); t.textContent = msg; t.hidden = false;
+  clearTimeout(tAviso); tAviso = setTimeout(() => { t.hidden = true; }, erro ? 4500 : 2800);
+}
+function modal(html, largo) { $('#modal').innerHTML = `<div class="modal" data-a="fecharFora"><div class="sheet ${largo ? 'wide' : ''}" role="dialog" aria-modal="true">${html}</div></div>`; }
+function fechar() { $('#modal').innerHTML = ''; if (S.sujo) desenhar(true); }
+function confirmar(titulo, texto, rotuloBtn, fn) {
+  S.aoConfirmar = fn;
+  modal(`<h2>${esc(titulo)}</h2><p class="muted">${esc(texto)}</p><div class="row"><button class="btn grow" data-a="fechar">Cancelar</button><button class="btn primary grow" data-a="confirma">${esc(rotuloBtn)}</button></div>`);
+}
+
+// ------------------------------------------------------------------ desenho geral
+const digitando = () => { const a = document.activeElement; return a && $('#app').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName); };
+function desenhar(forcar) {
+  if (!forcar && (digitando() || $('#modal').firstChild || (S.dr && S.view === 'checklist') || (S.ed && S.view === 'itens'))) { S.sujo = true; return; }
+  S.sujo = false;
+  const app = $('#app'), y = window.scrollY, antes = app.dataset.v;
+  if (!S.token) { app.dataset.v = 'login'; app.innerHTML = vLogin(); return; }
+  if (!S.carregado || !eu()) { app.innerHTML = `<div class="login"><div class="form"><p class="muted">${S.online ? 'Carregando dados da base…' : 'Sem conexão com o computador da base. Conecte ao Wi-Fi da base.'}</p></div></div>`; return; }
+  const gest = souGestor() && S.modo !== 'equipe';
+  if (!S.view) S.view = gest ? 'painel' : 'inicio';
+  app.innerHTML = gest ? cascaGestor() : cascaEquipe();
+  app.dataset.v = S.view; conexao(S.online); relogio();
+  window.scrollTo(0, antes === S.view ? y : 0);
+}
+function relogio() { const c = $('#clock'); if (c) { const d = new Date(); c.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()); } }
+
+// ------------------------------------------------------------------ login
+function vLogin() {
+  return `<div class="login">
+  <section class="brand"><div><div class="n192">192</div><h1>SAMU Regional Bragança</h1><p style="margin-top:6px;opacity:.85">Base descentralizada Águas de Lindóia · Suporte Básico de Vida</p></div>
+    <ol><li><b>5h45</b> Login no sistema</li><li><b>5h50</b> Registrar entrada</li><li><b>5h55</b> Checklist de entrada da viatura</li><li><b>6h00</b> Início do plantão</li></ol></section>
+  <section class="form"><form class="box stack" data-f="login" autocomplete="on">
+    <div><h2>Entrar</h2><p class="muted small" style="margin-top:4px">Escala, ponto e checklist da viatura.</p></div>
+    <div class="field"><label for="lu">Usuário</label><input id="lu" name="usuario" autocapitalize="none" autocomplete="username" placeholder="nome.sobrenome" required></div>
+    <div class="field"><label for="ls">Senha</label><input id="ls" name="senha" type="password" autocomplete="current-password" required></div>
+    <button class="btn primary big block">Entrar</button>
+    <p class="muted small">Primeiro acesso: usuário no formato nome.sobrenome e senha 1234. Troque a senha depois em Mais.</p>
+  </form></section></div>`;
+}
+
+// ------------------------------------------------------------------ equipe (celular)
+function cascaEquipe() {
+  const p = eu(), pendTroca = vals(C.trocas).filter(t => t.sai === p.id && t.status === 'PENDENTE').length;
+  const abas = [['inicio','Início','casa'],['escala','Escala','cal'],['checklist','Checklist','check'],['trocas','Trocas','troca'],['mais','Mais','mais']];
+  if (!abas.some(a => a[0] === S.view)) S.view = 'inicio';
+  const V = {inicio: eInicio, escala: eEscala, checklist: eChecklist, trocas: eTrocas, mais: eMais};
+  return `<div class="staff"><header class="topbar"><span class="badge192">192</span>
+    <div class="who"><b>${esc(p.nome)}</b><span>${esc(p.funcao || CATS[p.cat])} · Base Águas de Lindóia</span></div><span class="net"></span></header>
+    <main class="stack">${V[S.view]()}</main>
+    <nav class="tabbar"><div class="in">${abas.map(a => `<button data-a="ir" data-v="${a[0]}" class="${S.view === a[0] ? 'on' : ''}">${ic(a[2])}${a[1]}${a[0] === 'trocas' && pendTroca ? `<span class="count">${pendTroca}</span>` : ''}</button>`).join('')}</div></nav></div>`;
+}
+function eInicio() {
+  const p = eu(), d = hoje(), ab = aberto(p.id), ref = ab ? ab.data : d, ef = efetivo(p.id, ref), h = horario(p, ef.code);
+  const reg = pontoDe(p.id, ref), cks = checksDe(p.id, ref), ckE = cks.find(c => c.tipo === 'entrada'), ckS = cks.find(c => c.tipo === 'saida');
+  const dt = pd(d), fim = reg && reg.e && reg.s;
+  const passo = (ok, t, s, acao) => `<div class="step ${ok ? 'done' : ''}"><span class="mk">${ok ? '✓' : ''}</span><div class="tx"><b>${t}</b><span class="muted small">${s}</span></div>${acao || ''}</div>`;
+  let botao;
+  if (ab) botao = `<button class="btn dark big block" data-a="saida">Registrar saída</button><p class="muted small" style="text-align:center">Em plantão desde ${hm(ab.e)} de ${br(ab.data)}</p>`;
+  else if (fim) botao = `<div class="banner info">Plantão de hoje encerrado: ${hm(reg.e)} às ${hm(reg.s)} (${fH(horasDoPonto(p, reg).trab)}).</div>`;
+  else botao = `<button class="btn primary big block" data-a="entrada">Registrar entrada</button>${h ? '' : '<p class="muted small" style="text-align:center">Você não está na escala de hoje. A entrada fica marcada como fora da escala.</p>'}`;
+  const prox = proximos(p.id, 6).filter(x => x.data !== ref).slice(0, 5);
+  return `<section class="card stack"><div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div><p class="muted small">${['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][dt.getDay()]}, ${dt.getDate()} de ${MESES[dt.getMonth()]}</p><div class="clock" id="clock">--:--</div></div>
+      ${h ? `<div class="shift"><span class="big ${classe(ef.code, ef.trocado)}">${esc(ef.code)}</span><div><b>${h.ini} às ${h.fim}</b><div class="muted small">${esc(h.vtr || h.desc)}${ef.trocado ? ' · troca' : ''}</div></div></div>`
+          : `<span class="pill">${esc(rotulo(ef.code) || (mesTemEscala(ymOf(d)) ? 'Sem plantão hoje' : 'Escala do mês não lançada'))}</span>`}
+    </div>${botao}</section>
+  <section class="card"><h3 style="margin-bottom:4px">Rotina do plantão</h3><div class="steps">
+    ${passo(true, 'Login no sistema', 'Feito')}
+    ${passo(!!(reg && reg.e), 'Registrar entrada', reg && reg.e ? 'Às ' + hm(reg.e) : 'Pendente')}
+    ${passo(!!ckE, 'Checklist de entrada da viatura', ckE ? 'Enviado às ' + hm(ckE.ts) + ' · ' + esc(ckE.vtr) : 'Pendente', ckE ? '' : '<button class="btn sm primary" data-a="novoCk" data-t="entrada">Fazer</button>')}
+    ${passo(!!ckS, 'Checklist de saída', ckS ? 'Enviado às ' + hm(ckS.ts) : 'Ao final do plantão', ckS || !(reg && reg.e) ? '' : '<button class="btn sm" data-a="novoCk" data-t="saida">Fazer</button>')}
+    ${passo(!!fim, 'Registrar saída', fim ? 'Às ' + hm(reg.s) : 'Ao final do plantão')}
+  </div></section>
+  <section class="card"><h3>Próximos plantões</h3>${prox.length ? `<div class="list">${prox.map(x => { const hh = horario(p, x.code); return `<div class="li"><span class="code ${classe(x.code, x.trocado)}">${esc(x.code)}</span><div class="g"><b>${SEM_L(x.data)}, ${br(x.data)}</b><span class="muted small">${hh.ini} às ${hh.fim} · ${esc(hh.vtr || hh.desc)}</span></div></div>`; }).join('')}</div>`
+    : '<p class="muted" style="margin-top:8px">Nenhum plantão lançado nos próximos dias.</p>'}</section>`;
+}
+const SEM_L = s => ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][pd(s).getDay()];
+function calendario(pid) {
+  const n = diasNoMes(S.mes), ini = pd(S.mes + '-01').getDay(), hj = hoje(); let h = SEM.map(s => `<div class="wd">${s}</div>`).join('');
+  for (let i = 0; i < ini; i++) h += '<div class="d blank"></div>';
+  for (let d = 1; d <= n; d++) { const data = S.mes + '-' + pad(d), ef = efetivo(pid, data), reg = pontoDe(pid, data);
+    h += `<div class="d ${ef.code ? classe(ef.code, ef.trocado) : ''} ${data === hj ? 'today' : ''}" title="${esc(rotulo(ef.code))}"><span class="n">${d}${reg && reg.e ? ' ✓' : ''}</span><span class="c">${esc(ef.code)}</span></div>`; }
+  return `<div class="cal">${h}</div>`;
+}
+function grade(cat, editavel) {
+  const n = diasNoMes(S.mes), hj = hoje(); let th = '<th class="nm">Profissional</th>';
+  for (let d = 1; d <= n; d++) { const data = S.mes + '-' + pad(d), w = pd(data).getDay(); th += `<th class="${data === hj ? 'hoje' : (w === 0 || w === 6 ? 'we' : '')}">${d}<br>${SEM[w]}</th>`; }
+  const linhas = profs(cat).map(p => { let td = `<td class="nm">${esc(p.nome)}</td>`;
+    for (let d = 1; d <= n; d++) { const data = S.mes + '-' + pad(d), ef = efetivo(p.id, data);
+      td += `<td ${editavel ? `class="ed" data-a="celula" data-p="${p.id}" data-d="${data}"` : ''}>${chip(ef.code, ef.trocado)}</td>`; }
+    return `<tr>${td}</tr>`; }).join('');
+  return `<div class="scroll-x"><table class="grid"><thead><tr>${th}</tr></thead><tbody>${linhas}</tbody></table></div>`;
+}
+function eEscala() {
+  const p = eu(), st = estat(p.id, [S.mes]);
+  return `<div class="row" style="justify-content:space-between">${navMes()}</div>
+  <div class="seg"><button data-a="escVis" data-v="minha" class="${S.escVis === 'minha' ? 'on' : ''}">Minha escala</button><button data-a="escVis" data-v="equipe" class="${S.escVis === 'equipe' ? 'on' : ''}">Equipe</button></div>
+  ${!mesTemEscala(S.mes) ? '<div class="empty">A escala deste mês ainda não foi lançada pela gestão.</div>' : S.escVis === 'minha'
+    ? `<section class="card stack">${calendario(p.id)}${LEGENDA}</section>
+       <section class="card"><div class="kv"><span>Plantões no mês</span><b>${st.prev}</b></div><div class="kv"><span>Horas previstas</span><b>${fH(st.hPrev)}</b></div><div class="kv"><span>Entradas registradas</span><b>${st.pres}</b></div><div class="kv"><span>Folgas / férias / atestados</span><b>${st.folgas} / ${st.ferias} / ${st.atest}</b></div></section>`
+    : `<section class="card stack"><h3>${CATS[p.cat]}</h3>${grade(p.cat, false)}${LEGENDA}</section>`}`;
+}
+function novoRascunho(tipo) {
+  const p = eu(), ab = aberto(p.id), ref = ab ? ab.data : hoje(), h = horario(p, efetivo(p.id, ref).code);
+  S.dr = {tipo: tipo || 'entrada', data: ref, vtr: (h && VIATURAS.includes(h.vtr)) ? h.vtr : VIATURAS[0], km: '', comb: '', m: {}, o: {}, obs: ''};
+}
+function eChecklist() {
+  const p = eu();
+  if (!S.dr) {
+    const meus = vals(C.checklists).filter(c => c.pid === p.id).sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 15);
+    return `<section class="card stack"><h2>Checklist da viatura</h2><p class="muted">Marque cada item como OK, reposto por você ou com problema. Sem internet, o checklist fica guardado no celular e segue para a base quando a conexão voltar.</p>
+      <div class="row"><button class="btn primary big grow" data-a="novoCk" data-t="entrada">Entrada</button><button class="btn dark big grow" data-a="novoCk" data-t="saida">Saída</button></div></section>
+    <section class="card"><h3>Meus últimos checklists</h3>${meus.length ? `<div class="list">${meus.map(c => `<button class="li" data-a="verCk" data-id="${esc(c.id)}" style="border-width:0 0 1px;background:none;text-align:left;width:100%">
+      <div class="g"><b>${brL(c.data)} · ${c.tipo === 'saida' ? 'Saída' : 'Entrada'} · ${esc(c.vtr)}</b><span class="muted small">${hm(c.ts)} · ${c.nOk}/${c.total} OK</span></div>
+      ${ckPills(c)}</button>`).join('')}</div>` : '<p class="muted" style="margin-top:8px">Você ainda não enviou nenhum checklist.</p>'}</section>`;
+  }
+  const dr = S.dr, grupos = modelo(p.cat); let total = 0;
+  const corpo = grupos.map((g, gi) => `<section class="ck-group"><header><h3>${esc(g.g)}</h3><button class="btn sm" data-a="ckTudo" data-g="${gi}">Tudo OK</button></header>
+    ${g.itens.map((it, ii) => { const k = gi + '.' + ii, s = dr.m[k]; total++;
+      return `<div class="ck-item ${s === 'rep' || s === 'nc' ? 'need' : ''}" data-k="${k}"><span class="nm">${esc(it)}</span>
+        <div class="ck-opts">${[['ok','OK'],['rep','Repus'],['nc','Problema']].map(o => `<button type="button" data-a="ckMarca" data-s="${o[0]}" class="${s === o[0] ? 'on' : ''}">${o[1]}</button>`).join('')}</div>
+        <input class="inp obs" data-ck="o" placeholder="O que foi reposto ou qual o problema?" value="${esc(dr.o[k] || '')}" aria-label="Observação de ${esc(it)}"></div>`; }).join('')}</section>`).join('');
+  const feitos = Object.keys(dr.m).length;
+  return `<div class="row"><button class="btn sm" data-a="ckCancela">‹ Voltar</button><h2 class="grow">Checklist de ${dr.tipo === 'saida' ? 'saída' : 'entrada'}</h2></div>
+  <section class="card stack"><div class="row">
+    <div class="field grow"><label for="ckv">Viatura</label><select id="ckv" data-ck="vtr">${VIATURAS.map(v => `<option ${dr.vtr === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    <div class="field grow"><label for="ckk">Km</label><input id="ckk" data-ck="km" inputmode="numeric" value="${esc(dr.km)}" placeholder="Hodômetro"></div>
+    <div class="field grow"><label for="ckc">Combustível</label><select id="ckc" data-ck="comb"><option value="">—</option>${COMB.map(v => `<option ${dr.comb === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div></div></section>
+  ${grupos.length ? corpo : '<div class="empty">A gestão ainda não cadastrou itens para este checklist.</div>'}
+  <div class="field"><label for="ckobs">Observações gerais</label><textarea id="ckobs" data-ck="obs" placeholder="Ocorrências, avarias, recados para a próxima equipe">${esc(dr.obs)}</textarea></div>
+  <div class="sticky-send"><div class="row small" style="justify-content:space-between"><b id="ckcont">${feitos} de ${total} itens</b><span class="muted">${brL(dr.data)}</span></div>
+    <div class="progress"><i id="ckbar" style="width:${pct(feitos, total)}%"></i></div><button class="btn primary block" data-a="ckEnvia" data-total="${total}">Enviar checklist</button></div>`;
+}
+const ckPills = c => { const rep = (c.pend || []).filter(i => i.s === 'rep').length, nc = (c.pend || []).filter(i => i.s === 'nc'), ab = nc.filter(i => !i.r).length;
+  return `<span class="row" style="gap:5px;flex-wrap:nowrap">${rep ? `<span class="pill info">${rep} reposto${rep > 1 ? 's' : ''}</span>` : ''}${nc.length ? `<span class="pill ${ab ? 'bad' : 'ok'}">${nc.length} problema${nc.length > 1 ? 's' : ''}</span>` : ''}${!rep && !nc.length ? '<span class="pill ok">Tudo OK</span>' : ''}</span>`; };
+function detalheCk(id) {
+  const c = C.checklists[id]; if (!c) return;
+  modal(`<h2>${c.tipo === 'saida' ? 'Checklist de saída' : 'Checklist de entrada'} · ${esc(c.vtr)}</h2>
+    <p class="muted">${esc(nomeDe(c.pid))} · ${brL(c.data)} às ${hm(c.ts)} · Km ${esc(c.km || '—')} · Combustível ${esc(c.comb || '—')}</p>
+    <div class="row">${ckPills(c)}<span class="pill ok">${c.nOk}/${c.total} OK</span></div>
+    ${(c.pend || []).length ? `<div class="list">${c.pend.map((it, i) => `<div class="li"><span class="pill ${it.s === 'rep' ? 'info' : it.r ? 'ok' : 'bad'}">${it.s === 'rep' ? 'Reposto' : it.r ? 'Resolvido' : 'Problema'}</span>
+      <div class="g"><b>${esc(it.i)}</b><span class="muted small">${esc(it.g)}${it.o ? ' · ' + esc(it.o) : ''}${it.r ? ' · resolvido por ' + esc(primeiroNome(nomeDe(it.rPor))) : ''}</span></div>
+      ${it.s === 'nc' && !it.r && souGestor() ? `<button class="btn sm" data-a="resolver" data-id="${esc(id)}" data-i="${i}">Resolver</button>` : ''}</div>`).join('')}</div>` : '<p>Todos os itens conferidos e em ordem.</p>'}
+    ${c.obs ? `<div class="banner info">${esc(c.obs)}</div>` : ''}<button class="btn" data-a="fechar">Fechar</button>`);
+}
+function eTrocas() {
+  const p = eu(), colegas = profs(p.cat).filter(x => x.id !== p.id && !x.vaga);
+  const meus = vals(C.trocas).filter(t => t.sai === p.id || t.entra === p.id).sort((a, b) => b.criado.localeCompare(a.criado));
+  const prox = proximos(p.id, 12);
+  return `<section class="card"><form class="stack" data-f="troca"><h2>Pedir troca de plantão</h2>
+    <div class="field"><label for="td">Meu plantão</label><select id="td" name="data" required>${prox.length ? prox.map(x => `<option value="${x.data}">${SEM_L(x.data)} ${brL(x.data)} · ${esc(x.code)}</option>`).join('') : '<option value="">Sem plantões lançados</option>'}</select></div>
+    <div class="field"><label for="te">Quem assume</label><select id="te" name="entra" required><option value="">Escolha o colega</option>${colegas.map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select></div>
+    <div class="field"><label for="tm">Motivo</label><textarea id="tm" name="motivo" required></textarea></div>
+    <button class="btn primary block">Enviar pedido</button></form></section>
+  <section class="card"><h3>Minhas trocas</h3>${meus.length ? `<div class="list">${meus.map(t => `<div class="li"><span class="code k-troca">${esc(t.code)}</span><div class="g"><b>${brL(t.data)}</b><span class="muted small">${esc(primeiroNome(nomeDe(t.sai)))} sai, ${esc(primeiroNome(nomeDe(t.entra)))} assume · ${esc(t.motivo)}</span></div>${stPill(t.status)}
+    ${t.sai === p.id && t.status === 'PENDENTE' ? `<button class="btn sm danger" data-a="cancTroca" data-id="${esc(t.id)}">Cancelar</button>` : ''}</div>`).join('')}</div>` : '<p class="muted" style="margin-top:8px">Nenhuma troca pedida.</p>'}</section>`;
+}
+function eMais() {
+  const p = eu(), st = estat(p.id, [S.mes]), dias = st.dias.filter(d => d.reg && d.reg.e).reverse();
+  const meus = vals(C.afast).filter(a => a.pid === p.id).sort((a, b) => b.de.localeCompare(a.de)).slice(0, 12);
+  return `<section class="card stack"><div class="row" style="justify-content:space-between"><h2>Meu ponto</h2>${navMes()}</div>
+    <div class="row"><div class="grow"><b class="num" style="font-size:22px">${fH(st.trab)}</b><div class="muted small">trabalhadas</div></div><div class="grow"><b class="num" style="font-size:22px">${fH(st.extra)}</b><div class="muted small">extras</div></div><div class="grow"><b class="num" style="font-size:22px">${st.pres}/${st.prev}</b><div class="muted small">presenças</div></div></div>
+    ${dias.length ? `<div class="list">${dias.map(d => `<div class="li">${chip(d.reg.code || d.code)}<div class="g"><b>${brL(d.data)}</b><span class="muted small">${hm(d.reg.e)} às ${hm(d.reg.s)}</span></div><b class="num">${d.reg.s ? fH(d.hs.trab) : 'em curso'}</b></div>`).join('')}</div>` : '<p class="muted">Nenhum registro neste mês.</p>'}</section>
+  <section class="card"><form class="stack" data-f="pedido"><h2>Folga, atestado ou férias</h2>
+    <div class="field"><label for="at">Tipo</label><select id="at" name="tipo">${['F','AT','FER','LM','LP','LN','LG'].map(k => `<option value="${k}">${AUS[k][0]}</option>`).join('')}</select></div>
+    <div class="row"><div class="field grow"><label for="ad">De</label><input id="ad" type="date" name="de" required value="${hoje()}"></div><div class="field grow"><label for="aa">Até</label><input id="aa" type="date" name="ate" required value="${hoje()}"></div></div>
+    <div class="field"><label for="ao">Observação</label><input id="ao" name="obs"></div><button class="btn primary block">Enviar para a gestão</button></form>
+    ${meus.length ? `<div class="list" style="margin-top:12px">${meus.map(a => `<div class="li">${chip(a.tipo)}<div class="g"><b>${brL(a.de)}${a.ate !== a.de ? ' a ' + brL(a.ate) : ''}</b><span class="muted small">${esc(AUS[a.tipo][0])}${a.obs ? ' · ' + esc(a.obs) : ''}</span></div>${stPill(a.status)}${a.status === 'PENDENTE' ? `<button class="btn sm danger" data-a="cancAfast" data-id="${esc(a.id)}">Cancelar</button>` : ''}</div>`).join('')}</div>` : ''}</section>
+  <section class="card stack"><h2>Conta</h2><p class="muted">Usuário: <b>${esc(p.usuario)}</b>${p.coren ? ' · COREN ' + esc(p.coren) : ''}</p>
+    <button class="btn block" data-a="senha">Trocar senha</button>
+    ${souGestor() ? '<button class="btn dark block" data-a="modo" data-v="">Voltar ao painel do gestor</button>' : ''}
+    <button class="btn danger block" data-a="sair">Sair</button></section>`;
+}
+
+// ------------------------------------------------------------------ gestor (computador)
+function cascaGestor() {
+  const pt = vals(C.trocas).filter(t => t.status === 'PENDENTE').length, pa = vals(C.afast).filter(a => a.status === 'PENDENTE').length;
+  const nav = [['painel','Painel de verificação','painel'],['equipe','Profissionais','equipe'],['escala','Escala','cal'],['ponto','Ponto e relatórios','relogio'],
+    ['trocas','Trocas de plantão','troca',pt],['afast','Folgas e afastamentos','ausente',pa],['checklists','Checklists enviados','check'],['itens','Itens do checklist','ferr']];
+  if (S.view === 'func' && !C.profissionais[S.func]) S.view = 'equipe';
+  if (![...nav.map(n => n[0]), 'func'].includes(S.view)) S.view = 'painel';
+  const V = {painel: gPainel, equipe: gEquipe, func: gFunc, escala: gEscala, ponto: gPonto, trocas: gTrocas, afast: gAfast, checklists: gChecklists, itens: gItens};
+  return `<div class="mgr"><aside class="side"><div class="logo"><span class="badge192">192</span><b>SAMU Águas de Lindóia<small>Gestão da base</small></b></div>
+    ${nav.map(n => `<button class="nav ${S.view === n[0] || (n[0] === 'equipe' && S.view === 'func') ? 'on' : ''}" data-a="ir" data-v="${n[0]}">${ic(n[2])}${n[1]}${n[3] ? `<span class="count">${n[3]}</span>` : ''}</button>`).join('')}
+    <div class="foot"><span class="net"></span><span class="me">${esc(eu().nome)}</span><button class="btn sm ghost" style="color:inherit" data-a="modo" data-v="equipe">Meu plantão</button><button class="btn sm ghost" style="color:inherit" data-a="sair">Sair</button></div></aside>
+    <main>${V[S.view]()}</main></div>`;
+}
+const cabeca = (t, sub, extra) => `<div class="head"><div class="t"><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${extra || ''}</div>`;
+function gPainel() {
+  const d = S.pDia, linhas = [];
+  for (const p of profs()) { if (p.vaga) continue; const ef = efetivo(p.id, d), reg = pontoDe(p.id, d); if (eTrabalho(ef.code) || (reg && reg.e)) linhas.push({p, ef, reg, cks: checksDe(p.id, d)}); }
+  linhas.sort((a, b) => a.p.cat.localeCompare(b.p.cat) || (TURNOS[a.ef.code] || {n: 2}).n - (TURNOS[b.ef.code] || {n: 2}).n || a.p.nome.localeCompare(b.p.nome));
+  const cksDia = vals(C.checklists).filter(c => c.data === d), ent = linhas.filter(l => l.reg && l.reg.e).length;
+  const rep = cksDia.reduce((s, c) => s + (c.pend || []).filter(i => i.s === 'rep').length, 0);
+  const abertos = []; for (const c of vals(C.checklists)) (c.pend || []).forEach((it, i) => { if (it.s === 'nc' && !it.r) abertos.push({c, it, i}); });
+  abertos.sort((a, b) => b.c.ts.localeCompare(a.c.ts));
+  const repos = []; for (const c of vals(C.checklists)) if (c.data >= addDias(d, -7) && c.data <= d) (c.pend || []).forEach(it => { if (it.s === 'rep') repos.push({c, it}); });
+  repos.sort((a, b) => b.c.ts.localeCompare(a.c.ts));
+  const feed = [];
+  for (const l of linhas) { if (l.reg && l.reg.e) feed.push([l.reg.e, 'Entrada', l.p.nome, l.reg.code || '']); if (l.reg && l.reg.s) feed.push([l.reg.s, 'Saída', l.p.nome, '']); }
+  for (const c of cksDia) feed.push([c.ts, 'Checklist de ' + (c.tipo === 'saida' ? 'saída' : 'entrada'), nomeDe(c.pid), c.vtr]);
+  feed.sort((a, b) => b[0].localeCompare(a[0]));
+  const pend = vals(C.trocas).filter(t => t.status === 'PENDENTE').length + vals(C.afast).filter(a => a.status === 'PENDENTE').length;
+  const ckCel = (l, tipo) => { const c = l.cks.find(x => x.tipo === tipo); return c ? `<button class="btn sm" data-a="verCk" data-id="${esc(c.id)}">${hm(c.ts)}</button>` : '<span class="pill">—</span>'; };
+  return cabeca('Painel de verificação', 'O que cada profissional registrou no dia: ponto, checklist, reposições e problemas.',
+    `<div class="row"><button class="btn sm" data-a="pDia" data-n="-1">‹</button><input class="inp" style="width:auto" type="date" id="pdia" data-g="pDia" value="${d}"><button class="btn sm" data-a="pDia" data-n="1">›</button><button class="btn sm" data-a="pDia" data-n="0">Hoje</button></div>`) +
+  `<div class="stack"><div class="kpis">
+    <div class="kpi a"><b>${linhas.filter(l => eTrabalho(l.ef.code)).length}</b><span>Escalados no dia</span></div>
+    <div class="kpi g"><b>${ent}</b><span>Entradas registradas</span></div>
+    <div class="kpi g"><b>${cksDia.length}</b><span>Checklists enviados</span></div>
+    <div class="kpi b"><b>${rep}</b><span>Itens repostos no dia</span></div>
+    <div class="kpi r"><b>${abertos.length}</b><span>Problemas em aberto</span></div>
+    <div class="kpi y"><b>${pend}</b><span>Pedidos aguardando</span></div></div>
+  <div class="cols"><div class="stack">
+    <section class="card"><h3>Plantão de ${brL(d)}</h3>${linhas.length ? `<div class="scroll-x"><table><thead><tr><th>Profissional</th><th>Turno</th><th>Entrada</th><th>Saída</th><th>Checklist entrada</th><th>Checklist saída</th><th>Repôs</th><th>Problemas</th></tr></thead><tbody>
+      ${linhas.map(l => { const h = horario(l.p, l.ef.code), r = l.cks.reduce((s, c) => s + (c.pend || []).filter(i => i.s === 'rep').length, 0), n = l.cks.reduce((s, c) => s + (c.pend || []).filter(i => i.s === 'nc').length, 0);
+        return `<tr class="click" data-a="func" data-id="${l.p.id}"><td><b>${esc(l.p.nome)}</b><div class="muted small">${CATS[l.p.cat]}</div></td><td>${chip(l.ef.code, l.ef.trocado) || '<span class="pill warn">Fora da escala</span>'}<div class="muted small num">${h ? h.ini + '–' + h.fim : ''}</div></td>
+        <td class="num">${l.reg && l.reg.e ? hm(l.reg.e) : (h && (() => { const i = pd(d); i.setMinutes(minutos(h.ini)); return i > new Date(); })()) ? '<span class="pill">Aguardando</span>' : '<span class="pill warn">Sem registro</span>'}</td><td class="num">${l.reg && l.reg.s ? hm(l.reg.s) : '—'}</td><td>${ckCel(l, 'entrada')}</td><td>${ckCel(l, 'saida')}</td>
+        <td>${r ? `<span class="pill info">${r}</span>` : '—'}</td><td>${n ? `<span class="pill bad">${n}</span>` : '—'}</td></tr>`; }).join('')}</tbody></table></div>`
+      : `<div class="empty" style="margin-top:10px">${mesTemEscala(ymOf(d)) ? 'Ninguém escalado neste dia.' : 'A escala de ' + nomeMes(ymOf(d)) + ' ainda não foi lançada. Abra Escala para lançar ou projetar.'}</div>`}</section>
+    <section class="card"><h3>Reposições dos últimos 7 dias</h3>${repos.length ? `<table><thead><tr><th>Quando</th><th>Item reposto</th><th>Quem</th><th>Viatura</th><th>Observação</th></tr></thead><tbody>${repos.slice(0, 40).map(x => `<tr><td class="num">${br(x.c.data)} ${hm(x.c.ts)}</td><td><b>${esc(x.it.i)}</b></td><td>${esc(nomeDe(x.c.pid))}</td><td>${esc(x.c.vtr)}</td><td class="muted">${esc(x.it.o || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted" style="margin-top:8px">Nenhuma reposição registrada no período.</p>'}</section>
+  </div><div class="stack">
+    <section class="card"><h3>Problemas em aberto</h3>${abertos.length ? `<div class="list">${abertos.slice(0, 20).map(x => `<div class="li"><div class="g"><b>${esc(x.it.i)}</b><span class="muted small">${esc(x.c.vtr)} · ${esc(primeiroNome(nomeDe(x.c.pid)))} · ${br(x.c.data)}${x.it.o ? ' · ' + esc(x.it.o) : ''}</span></div><button class="btn sm" data-a="resolver" data-id="${esc(x.c.id)}" data-i="${x.i}">Resolver</button></div>`).join('')}</div>` : '<p class="muted" style="margin-top:8px">Nenhum problema pendente nas viaturas.</p>'}</section>
+    <section class="card"><h3>Atividade do dia</h3>${feed.length ? `<div class="list">${feed.slice(0, 30).map(f => `<div class="li"><b class="num">${hm(f[0])}</b><div class="g"><b>${esc(f[1])}</b><span class="muted small">${esc(f[2])}${f[3] ? ' · ' + esc(f[3]) : ''}</span></div></div>`).join('')}</div>` : '<p class="muted" style="margin-top:8px">Sem registros neste dia.</p>'}</section>
+  </div></div></div>`;
+}
+function gEquipe() {
+  const m = ymOf(hoje());
+  return cabeca('Profissionais', 'Adicione, edite ou remova quem faz parte da base. Clique em um nome para ver a estatística completa.', `${segCat()}<button class="btn primary" data-a="novoProf">Adicionar profissional</button>`) +
+  `<section class="card"><div class="scroll-x"><table><thead><tr><th>Nome</th><th>Função</th><th>Usuário</th><th>Registro</th><th>Presença no mês</th><th>Checklists</th><th>Repôs</th><th></th></tr></thead><tbody>
+  ${profs(S.cat).filter(p => !p.vaga).map(p => { const s = estat(p.id, [m]);
+    return `<tr class="click" data-a="func" data-id="${p.id}"><td><b>${esc(p.nome)}</b>${p.gestor ? ' <span class="pill info">Gestor</span>' : ''}</td><td>${esc(p.funcao || '')}</td><td class="muted">${esc(p.usuario || '')}</td><td class="num">${esc(p.coren || '—')}</td>
+    <td style="min-width:130px"><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="meter grow"><i style="width:${pct(s.pres, s.prev)}%"></i></div><span class="num small">${s.pres}/${s.prev}</span></div></td>
+    <td class="num">${s.ckE + s.ckS}</td><td class="num">${s.rep}</td>
+    <td style="white-space:nowrap;text-align:right"><button class="btn sm" data-a="editProf" data-id="${p.id}">Editar</button> <button class="btn sm danger" data-a="remProf" data-id="${p.id}">Remover</button></td></tr>`; }).join('') || '<tr><td colspan="8" class="muted">Nenhum profissional nesta categoria.</td></tr>'}
+  </tbody></table></div></section>`;
+}
+function formProf(p) {
+  p = p || {cat: S.cat};
+  modal(`<form class="stack" data-f="prof"><h2>${p.id ? 'Editar profissional' : 'Adicionar profissional'}</h2><input type="hidden" name="id" value="${esc(p.id || '')}">
+    <div class="field"><label for="pn">Nome completo</label><input id="pn" name="nome" required value="${esc(p.nome || '')}"></div>
+    <div class="row"><div class="field grow"><label for="pc">Categoria</label><select id="pc" name="cat">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${p.cat === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="field grow"><label for="pf">Função</label><input id="pf" name="funcao" value="${esc(p.funcao || '')}" placeholder="Condutor socorrista"></div></div>
+    <div class="row"><div class="field grow"><label for="pu">Usuário de acesso</label><input id="pu" name="usuario" required autocapitalize="none" value="${esc(p.usuario || '')}" placeholder="nome.sobrenome"></div>
+      <div class="field grow"><label for="pr">COREN / registro</label><input id="pr" name="coren" value="${esc(p.coren || '')}"></div></div>
+    <div class="row"><div class="field grow"><label for="ph1">Horário próprio: início</label><input id="ph1" type="time" name="hIni" value="${esc(p.hIni || '')}"></div><div class="field grow"><label for="ph2">Fim</label><input id="ph2" type="time" name="hFim" value="${esc(p.hFim || '')}"></div></div>
+    <p class="muted small">Deixe o horário próprio em branco para seguir o horário padrão do plantão (07–19 ou 19–07).</p>
+    <label class="row"><input type="checkbox" name="gestor" ${p.gestor ? 'checked' : ''} style="width:20px;height:20px"> Acesso de gestor (painel, escala, aprovações)</label>
+    ${p.id ? '' : '<p class="muted small">A senha inicial é 1234.</p>'}
+    <div class="row"><button type="button" class="btn grow" data-a="fechar">Cancelar</button>${p.id ? `<button type="button" class="btn grow" data-a="resetSenha" data-id="${p.id}">Redefinir senha</button>` : ''}<button class="btn primary grow">Salvar</button></div></form>`);
+}
+function gFunc() {
+  const p = C.profissionais[S.func], todos = S.per === 'tudo', meses = todos ? mesesAte() : [S.per], s = estat(p.id, meses);
+  const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const kv = (a, b) => `<div class="kv"><span>${a}</span><b>${b}</b></div>`;
+  const cks = vals(C.checklists).filter(c => c.pid === p.id && meses.includes(ymOf(c.data))).sort((a, b) => b.ts.localeCompare(a.ts));
+  const maxH = Math.max(12, ...s.dias.map(d => Math.max(d.prev, d.hs.trab)));
+  const mov = [...vals(C.trocas).filter(t => (t.sai === p.id || t.entra === p.id) && meses.includes(ymOf(t.data))).map(t => [t.data, 'Troca: ' + primeiroNome(nomeDe(t.sai)) + ' sai, ' + primeiroNome(nomeDe(t.entra)) + ' assume', t.status]),
+               ...vals(C.afast).filter(a => a.pid === p.id && meses.some(m => ymOf(a.de) <= m && m <= ymOf(a.ate))).map(a => [a.de, AUS[a.tipo][0] + (a.ate !== a.de ? ' até ' + brL(a.ate) : ''), a.status])].sort((a, b) => b[0].localeCompare(a[0]));
+  return cabeca(esc(p.nome), `${esc(p.funcao || CATS[p.cat])}${p.coren ? ' · COREN ' + esc(p.coren) : ''} · usuário ${esc(p.usuario || '')}`,
+    `<div class="row"><button class="btn sm" data-a="ir" data-v="equipe">‹ Profissionais</button><select class="inp" style="width:auto" data-g="per">${mesesAte().reverse().map(m => `<option value="${m}" ${S.per === m ? 'selected' : ''}>${nomeMes(m)}</option>`).join('')}<option value="tudo" ${todos ? 'selected' : ''}>Todo o período</option></select><button class="btn sm" data-a="editProf" data-id="${p.id}">Editar</button></div>`) +
+  `<div class="stack"><div class="kpis">
+    <div class="kpi a"><b>${s.prev}</b><span>Plantões previstos</span></div><div class="kpi g"><b>${pct(s.pres, s.prev)}%</b><span>Presença (${s.pres} registros)</span></div>
+    <div class="kpi g"><b>${pct(s.pont, s.pont + s.atras)}%</b><span>Pontualidade</span></div><div class="kpi b"><b>${fH(s.trab)}</b><span>Horas trabalhadas</span></div>
+    <div class="kpi y"><b>${fH(s.extra)}</b><span>Horas extras</span></div><div class="kpi r"><b>${s.faltas + s.semReg}</b><span>Faltas e dias sem registro</span></div></div>
+  <div class="statgrid">
+    <section class="card"><h3>Frequência</h3>${kv('Horas previstas', fH(s.hPrev))}${kv('Horas normais', fH(s.norm))}${kv('Entradas no horário', s.pont)}${kv('Atrasos (mais de 10 min)', s.atras)}${kv('Plantões sem registro de ponto', s.semReg)}${kv('Faltas lançadas', s.faltas)}${kv('Folgas', s.folgas)}${kv('Atestados e licença médica', s.atest + ' dia(s)')}${kv('Férias', s.ferias + ' dia(s)')}${kv('Outras licenças', s.lic + ' dia(s)')}${kv('Treinamento / convocação', s.trein)}${kv('Trocas: cedeu / assumiu', s.cedidas + ' / ' + s.assumidas)}</section>
+    <section class="card"><h3>Checklist da viatura</h3>${kv('Checklists de entrada', s.ckE + ' de ' + s.prev + ' plantões')}<div class="meter" style="margin:4px 0 8px"><i style="width:${Math.min(100, pct(s.ckE, s.prev))}%"></i></div>${kv('Checklists de saída', s.ckS)}${kv('Itens conferidos', s.itens)}${kv('Itens repostos', s.rep)}${kv('Problemas apontados', s.nc)}${kv('Problemas ainda em aberto', s.ncAb)}</section>
+    <section class="card"><h3>O que mais repôs</h3>${top(s.topRep).length ? top(s.topRep).map(([i, n]) => kv(esc(i), n + '×')).join('') : '<p class="muted" style="margin-top:8px">Nenhuma reposição no período.</p>'}
+      <h3 style="margin-top:16px">Problemas que mais apontou</h3>${top(s.topNc).length ? top(s.topNc).map(([i, n]) => kv(esc(i), n + '×')).join('') : '<p class="muted" style="margin-top:8px">Nenhum problema apontado.</p>'}</section></div>
+  ${todos ? '' : `<section class="card"><h3>Horas por dia em ${nomeMes(S.per)}</h3><div class="bars">${s.dias.map(d => `<div class="b" title="${brL(d.data)} ${d.code || ''} ${d.hs.trab ? fH(d.hs.trab) : ''}">${d.hs.trab ? `<i class="x" style="height:${d.hs.extra / maxH * 100}%"></i><i style="height:${d.hs.norm / maxH * 100}%"></i>` : `<i class="p" style="height:${d.prev / maxH * 100}%"></i>`}<span>${+d.data.slice(8)}</span></div>`).join('')}</div>
+    <div class="legend" style="margin-top:8px"><span><i class="dot" style="background:var(--ok)"></i>Horas normais</span><span><i class="dot" style="background:var(--atest)"></i>Extras</span><span><i class="dot" style="background:var(--line)"></i>Previsto, sem registro</span></div></section>`}
+  <div class="cols"><section class="card"><h3>Checklists enviados</h3>${tabelaCk(cks.slice(0, 60), false)}</section>
+    <section class="card"><h3>Trocas e afastamentos</h3>${mov.length ? `<div class="list">${mov.map(m => `<div class="li"><b class="num">${br(m[0])}</b><div class="g">${esc(m[1])}</div>${stPill(m[2])}</div>`).join('')}</div>` : '<p class="muted" style="margin-top:8px">Nada no período.</p>'}</section></div></div>`;
+}
+function tabelaCk(l, comNome) {
+  return l.length ? `<div class="scroll-x"><table><thead><tr><th>Quando</th>${comNome ? '<th>Profissional</th>' : ''}<th>Tipo</th><th>Viatura</th><th>Km</th><th>Comb.</th><th>OK</th><th>Situação</th></tr></thead><tbody>${l.map(c => `<tr class="click" data-a="verCk" data-id="${esc(c.id)}"><td class="num">${br(c.data)} ${hm(c.ts)}</td>${comNome ? `<td><b>${esc(nomeDe(c.pid))}</b></td>` : ''}<td>${c.tipo === 'saida' ? 'Saída' : 'Entrada'}</td><td>${esc(c.vtr)}</td><td class="num">${esc(c.km || '—')}</td><td>${esc(c.comb || '—')}</td><td class="num">${c.nOk}/${c.total}</td><td>${ckPills(c)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted" style="margin-top:8px">Nenhum checklist no período.</p>';
+}
+function gEscala() {
+  const tem = mesTemEscala(S.mes), proj = vals(C.escala).some(e => e.ym === S.mes && e.proj);
+  return cabeca('Escala de plantão', 'Clique em um dia para lançar ou alterar o plantão. Afastamentos e trocas aprovadas já aparecem aplicados.', `${segCat()}${navMes()}`) +
+  `<div class="stack">${!tem ? `<div class="banner">A escala de ${nomeMes(S.mes)} está vazia. ${S.mes > PRIMEIRO_MES ? 'Você pode preencher à mão ou projetar repetindo o padrão 12x36 do mês anterior e depois ajustar. <button class="btn sm primary" data-a="projetar" style="margin-left:8px">Projetar pelo padrão</button>' : ''}</div>` : ''}
+  ${proj ? '<div class="banner info">Este mês foi projetado a partir do padrão anterior. Confira férias, folgas e coberturas antes de divulgar.</div>' : ''}
+  <section class="card stack">${grade(S.cat, true)}${LEGENDA}</section>
+  <section class="card"><h3>Códigos</h3><div class="legend" style="margin-top:8px">${Object.entries(TURNOS).map(([k, t]) => `<span>${chip(k)} ${t.desc} · ${t.ini}–${t.fim}</span>`).join('')}${Object.entries(AUS).filter(([k]) => k !== 'TRC').map(([k, a]) => `<span>${chip(k)} ${a[0]}</span>`).join('')}</div></section></div>`;
+}
+function gPonto() {
+  const lista = profs().filter(p => !p.vaga), p = C.profissionais[S.pProf];
+  const topo = `<div class="row noprint"><select class="inp" style="width:auto" data-g="pProf"><option value="">Todos os profissionais</option>${lista.map(x => `<option value="${x.id}" ${S.pProf === x.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select>${navMes()}<button class="btn sm" data-a="csv">Baixar planilha (CSV)</button><button class="btn sm" data-a="imprimir">Imprimir / PDF</button></div>`;
+  if (!p) return cabeca('Ponto e relatórios', 'Resumo de ' + nomeMes(S.mes) + ' por profissional.', topo) +
+    `<section class="card"><div class="scroll-x"><table><thead><tr><th>Profissional</th><th>Plantões</th><th>Presenças</th><th>Sem registro</th><th>Faltas</th><th>Folgas</th><th>Atestados</th><th>Férias</th><th>Horas normais</th><th>Horas extras</th><th>Total</th></tr></thead><tbody>
+    ${lista.map(x => { const s = estat(x.id, [S.mes]); return `<tr class="click" data-a="pProf" data-id="${x.id}"><td><b>${esc(x.nome)}</b><div class="muted small">${CATS[x.cat]}</div></td><td class="num">${s.prev}</td><td class="num">${s.pres}</td><td class="num">${s.semReg || '—'}</td><td class="num">${s.faltas || '—'}</td><td class="num">${s.folgas || '—'}</td><td class="num">${s.atest || '—'}</td><td class="num">${s.ferias || '—'}</td><td class="num">${fH(s.norm)}</td><td class="num">${fH(s.extra)}</td><td class="num"><b>${fH(s.trab)}</b></td></tr>`; }).join('')}</tbody></table></div></section>`;
+  const s = estat(p.id, [S.mes]), hj = hoje();
+  return cabeca('Ponto de ' + esc(p.nome), 'Relatório de ' + nomeMes(S.mes) + '.', topo) +
+  `<div class="stack"><div class="kpis"><div class="kpi g"><b>${s.pres}</b><span>Dias presentes</span></div><div class="kpi r"><b>${s.faltas + s.semReg}</b><span>Faltas / sem registro</span></div><div class="kpi y"><b>${s.folgas}</b><span>Folgas</span></div><div class="kpi a"><b>${s.atest}</b><span>Atestados</span></div><div class="kpi r"><b>${s.ferias}</b><span>Férias</span></div><div class="kpi b"><b>${fH(s.norm)}</b><span>Horas normais</span></div><div class="kpi y"><b>${fH(s.extra)}</b><span>Horas extras</span></div></div>
+  <section class="card"><div class="scroll-x"><table><thead><tr><th>Dia</th><th>Escala</th><th>Entrada</th><th>Saída</th><th>Horas</th><th>Extras</th><th>Situação</th><th class="noprint"></th></tr></thead><tbody>
+  ${s.dias.map(d => { const r = d.reg, sit = r && r.e ? (r.s ? 'Presente' : 'Em plantão') : eTrabalho(d.code) ? (d.data < hj ? 'Sem registro' : 'Previsto') : (rotulo(d.code) || '—');
+    return `<tr><td class="num">${br(d.data)} ${SEM_L(d.data)}</td><td>${chip(d.code, d.trocado)}</td><td class="num">${r && r.e ? hm(r.e) : '—'}</td><td class="num">${r && r.s ? hm(r.s) : '—'}</td><td class="num">${d.hs.trab ? fH(d.hs.trab) : '—'}</td><td class="num">${d.hs.extra > 0.01 ? fH(d.hs.extra) : '—'}</td>
+    <td>${sit === 'Sem registro' ? '<span class="pill bad">Sem registro</span>' : esc(sit)}${r && r.man ? ' <span class="pill">ajustado</span>' : ''}</td><td class="noprint" style="text-align:right"><button class="btn sm" data-a="ajPonto" data-p="${p.id}" data-d="${d.data}">Ajustar</button></td></tr>`; }).join('')}</tbody></table></div></section></div>`;
+}
+function gTrocas() {
+  const l = vals(C.trocas).sort((a, b) => (a.status === 'PENDENTE' ? 0 : 1) - (b.status === 'PENDENTE' ? 0 : 1) || b.criado.localeCompare(a.criado));
+  return cabeca('Trocas de plantão', 'Pedidos feitos pela equipe. Ao aprovar, a escala dos dois é atualizada.') +
+  `<section class="card">${l.length ? `<div class="scroll-x"><table><thead><tr><th>Plantão</th><th>Sai</th><th>Assume</th><th>Motivo</th><th>Pedido em</th><th>Situação</th><th></th></tr></thead><tbody>${l.map(t => `<tr><td class="num">${brL(t.data)} ${chip(t.code, true)}</td><td><b>${esc(nomeDe(t.sai))}</b></td><td><b>${esc(nomeDe(t.entra))}</b></td><td>${esc(t.motivo)}</td><td class="num muted">${br(t.criado.slice(0, 10))} ${hm(t.criado)}</td><td>${stPill(t.status)}</td>
+    <td style="white-space:nowrap;text-align:right">${t.status === 'PENDENTE' ? `<button class="btn sm primary" data-a="respTroca" data-id="${esc(t.id)}" data-s="APROVADA">Aprovar</button> <button class="btn sm danger" data-a="respTroca" data-id="${esc(t.id)}" data-s="RECUSADA">Recusar</button>` : `<button class="btn sm" data-a="delTroca" data-id="${esc(t.id)}">Excluir</button>`}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Nenhum pedido de troca até agora.</div>'}</section>`;
+}
+function gAfast() {
+  const l = vals(C.afast).sort((a, b) => (a.status === 'PENDENTE' ? 0 : 1) - (b.status === 'PENDENTE' ? 0 : 1) || b.de.localeCompare(a.de));
+  return cabeca('Folgas, faltas e afastamentos', 'Lance falta, folga, férias, atestado e licenças. O lançamento aparece na escala e no ponto.') +
+  `<div class="cols"><section class="card">${l.length ? `<div class="scroll-x"><table><thead><tr><th>Profissional</th><th>Tipo</th><th>Período</th><th>Observação</th><th>Situação</th><th></th></tr></thead><tbody>${l.map(a => `<tr><td><b>${esc(nomeDe(a.pid))}</b></td><td>${chip(a.tipo)} ${esc(AUS[a.tipo][0])}</td><td class="num">${brL(a.de)}${a.ate !== a.de ? ' a ' + brL(a.ate) : ''}</td><td class="muted">${esc(a.obs || '')}</td><td>${stPill(a.status)}</td>
+    <td style="white-space:nowrap;text-align:right">${a.status === 'PENDENTE' ? `<button class="btn sm primary" data-a="respAfast" data-id="${esc(a.id)}" data-s="APROVADO">Aprovar</button> <button class="btn sm danger" data-a="respAfast" data-id="${esc(a.id)}" data-s="RECUSADO">Recusar</button>` : `<button class="btn sm" data-a="delAfast" data-id="${esc(a.id)}">Excluir</button>`}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Nenhum lançamento.</div>'}</section>
+  <section class="card"><form class="stack" data-f="afast"><h2>Novo lançamento</h2>
+    <div class="field"><label for="gp">Profissional</label><select id="gp" name="pid" required><option value="">Escolha</option>${profs().filter(p => !p.vaga).map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select></div>
+    <div class="field"><label for="gt">Tipo</label><select id="gt" name="tipo">${['FA','F','FE','FER','AT','LM','LP','LN','LG','TR','CO'].map(k => `<option value="${k}">${k} · ${AUS[k][0]}</option>`).join('')}</select></div>
+    <div class="row"><div class="field grow"><label for="gd">De</label><input id="gd" type="date" name="de" required value="${hoje()}"></div><div class="field grow"><label for="ga">Até</label><input id="ga" type="date" name="ate" required value="${hoje()}"></div></div>
+    <div class="field"><label for="go">Observação</label><input id="go" name="obs"></div><button class="btn primary block">Lançar</button></form></section></div>`;
+}
+function gChecklists() {
+  const l = vals(C.checklists).filter(c => ymOf(c.data) === S.mes && (C.profissionais[c.pid] || {}).cat === S.cat).sort((a, b) => b.ts.localeCompare(a.ts));
+  return cabeca('Checklists enviados', l.length + ' checklist(s) de ' + CATS[S.cat].toLowerCase() + ' em ' + nomeMes(S.mes) + '.', `${segCat()}${navMes()}`) + `<section class="card">${tabelaCk(l, true)}</section>`;
+}
+function gItens() {
+  if (!S.ed) S.ed = JSON.parse(JSON.stringify(C.config.checklist || {condutor: [], enfermagem: []}));
+  const grupos = S.ed[S.cat] || (S.ed[S.cat] = []);
+  return cabeca('Itens do checklist', 'Mude, acrescente ou tire itens. Depois de salvar, os celulares da equipe passam a mostrar a lista nova.', `${segCat()}<button class="btn primary" data-a="itSalva">Salvar alterações</button>`) +
+  `<div class="statgrid">${grupos.map((g, gi) => `<section class="card stack"><div class="it-row"><input class="inp" style="font-weight:700" data-it="g" data-g="${gi}" value="${esc(g.g)}" aria-label="Nome do grupo"><button class="btn sm danger" data-a="itRemG" data-g="${gi}">Excluir grupo</button></div>
+    ${g.itens.map((it, ii) => `<div class="it-row"><input class="inp" data-it="i" data-g="${gi}" data-i="${ii}" value="${esc(it)}" aria-label="Item"><button class="btn sm" data-a="itSobe" data-g="${gi}" data-i="${ii}" aria-label="Subir">↑</button><button class="btn sm danger" data-a="itRem" data-g="${gi}" data-i="${ii}" aria-label="Tirar item">✕</button></div>`).join('')}
+    <button class="btn sm" data-a="itAdd" data-g="${gi}">+ Item</button></section>`).join('')}
+    <section class="card stack" style="justify-content:center"><button class="btn" data-a="itAddG">+ Novo grupo</button><p class="muted small">O que está nesta tela só vale depois de Salvar alterações.</p></section></div>`;
+}
+function lerEditor() { $$('[data-it]').forEach(el => { const g = S.ed[S.cat][+el.dataset.g]; if (!g) return; if (el.dataset.it === 'g') g.g = el.value; else g.itens[+el.dataset.i] = el.value; }); }
+
+// ------------------------------------------------------------------ ações
+function sair(silencioso) {
+  if (S.token && !silencioso) api('/api/sair', {}).catch(() => {});
+  S.token = S.pid = null; S.ver = 0; S.carregado = false; S.view = ''; S.modo = ''; S.dr = null; for (const k in C) C[k] = {};
+  guarda.tirar('samu.sessao'); desenhar(true);
+}
+function csv() {
+  const sep = ';', L = []; const p = C.profissionais[S.pProf];
+  if (p) { const s = estat(p.id, [S.mes]); L.push(['Profissional', p.nome], ['Mês', nomeMes(S.mes)], [], ['Dia', 'Escala', 'Entrada', 'Saída', 'Horas', 'Extras']);
+    s.dias.forEach(d => L.push([brL(d.data), d.code, d.reg && d.reg.e ? hm(d.reg.e) : '', d.reg && d.reg.s ? hm(d.reg.s) : '', d.hs.trab ? fH(d.hs.trab) : '', d.hs.extra > 0.01 ? fH(d.hs.extra) : '']));
+    L.push([], ['Dias presentes', s.pres], ['Faltas', s.faltas], ['Sem registro', s.semReg], ['Folgas', s.folgas], ['Atestados', s.atest], ['Férias', s.ferias], ['Horas normais', fH(s.norm)], ['Horas extras', fH(s.extra)], ['Total', fH(s.trab)]);
+  } else { L.push(['Relatório de ponto', nomeMes(S.mes)], [], ['Profissional', 'Categoria', 'Plantões', 'Presenças', 'Sem registro', 'Faltas', 'Folgas', 'Atestados', 'Férias', 'Horas normais', 'Horas extras', 'Total']);
+    profs().filter(x => !x.vaga).forEach(x => { const s = estat(x.id, [S.mes]); L.push([x.nome, CATS[x.cat], s.prev, s.pres, s.semReg, s.faltas, s.folgas, s.atest, s.ferias, fH(s.norm), fH(s.extra), fH(s.trab)]); }); }
+  const txt = '﻿' + L.map(l => l.map(c => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(sep)).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type: 'text/csv'}));
+  a.download = 'ponto-' + S.mes + (p ? '-' + p.usuario : '') + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+const A = {
+  ir(el) { if (S.view === 'itens') S.ed = null; S.view = el.dataset.v; if (S.view !== 'checklist') S.dr = null; desenhar(true); },
+  modo(el) { S.modo = el.dataset.v; S.view = ''; desenhar(true); },
+  sair() { sair(); },
+  mes(el) { S.mes = addMes(S.mes, +el.dataset.n); desenhar(true); },
+  cat(el) { if (S.view === 'itens') lerEditor(); S.cat = el.dataset.v; desenhar(true); },
+  escVis(el) { S.escVis = el.dataset.v; desenhar(true); },
+  fechar() { fechar(); },
+  fecharFora(el, ev) { if (ev.target === el) fechar(); },
+  confirma() { const f = S.aoConfirmar; S.aoConfirmar = null; $('#modal').innerHTML = ''; if (f) f(); },
+  entrada() { const p = eu(), d = hoje(); if (pontoDe(p.id, d)) return aviso('A entrada de hoje já foi registrada.', true);
+    gravar('ponto', p.id + '_' + d, {id: p.id + '_' + d, pid: p.id, data: d, e: new Date().toISOString(), s: null, code: efetivo(p.id, d).code || ''}); aviso('Entrada registrada às ' + hm(new Date().toISOString()) + '.'); },
+  saida() { const ab = aberto(S.pid); if (!ab) return; gravar('ponto', ab.id, {...ab, s: new Date().toISOString()}); aviso('Saída registrada. Bom descanso.'); },
+  novoCk(el) { novoRascunho(el.dataset.t); S.view = 'checklist'; desenhar(true); },
+  ckCancela() { S.dr = null; desenhar(true); },
+  ckMarca(el) { const item = el.closest('.ck-item'), k = item.dataset.k; S.dr.m[k] = el.dataset.s; $$('.ck-opts button', item).forEach(b => b.classList.toggle('on', b === el)); item.classList.toggle('need', el.dataset.s !== 'ok'); contarCk(); },
+  ckTudo(el) { $$('.ck-item').filter(i => i.dataset.k.split('.')[0] === el.dataset.g).forEach(i => { if (!S.dr.m[i.dataset.k]) { S.dr.m[i.dataset.k] = 'ok'; $('[data-s="ok"]', i).classList.add('on'); } }); contarCk(); },
+  ckEnvia(el) { const p = eu(), dr = S.dr, grupos = modelo(p.cat), pend = []; let total = 0, nOk = 0, falta = null;
+    grupos.forEach((g, gi) => g.itens.forEach((it, ii) => { const k = gi + '.' + ii, s = dr.m[k]; total++; if (!s) { falta = falta || k; return; } if (s === 'ok') nOk++; else pend.push({g: g.g, i: it, s, o: (dr.o[k] || '').trim()}); }));
+    if (falta) { const alvo = $(`.ck-item[data-k="${falta}"]`); if (alvo) alvo.scrollIntoView({block: 'center', behavior: 'smooth'}); return aviso('Faltam ' + (total - Object.keys(dr.m).length) + ' item(ns) para marcar.', true); }
+    const sem = pend.find(x => x.s === 'nc' && !x.o); if (sem) return aviso('Descreva o problema em: ' + sem.i, true);
+    const ts = new Date().toISOString(), id = p.id + '_' + Date.now().toString(36);
+    gravar('checklists', id, {id, pid: p.id, ts, data: dr.data, tipo: dr.tipo, cat: p.cat, vtr: dr.vtr, km: dr.km, comb: dr.comb, total, nOk, pend, obs: dr.obs.trim()});
+    S.dr = null; S.view = 'inicio'; desenhar(true); aviso(S.online ? 'Checklist enviado para a base.' : 'Sem conexão: checklist guardado no celular. Ele será enviado sozinho quando a conexão voltar.'); },
+  verCk(el) { detalheCk(el.dataset.id); },
+  resolver(el) { const c = C.checklists[el.dataset.id]; if (!c) return; const pend = c.pend.map((it, i) => i === +el.dataset.i ? {...it, r: true, rPor: S.pid, rEm: new Date().toISOString()} : it);
+    $('#modal').innerHTML = ''; gravar('checklists', c.id, {...c, pend}); aviso('Problema marcado como resolvido.'); },
+  cancTroca(el) { gravar('trocas', el.dataset.id, null); }, delTroca(el) { gravar('trocas', el.dataset.id, null); },
+  respTroca(el) { const t = C.trocas[el.dataset.id]; gravar('trocas', t.id, {...t, status: el.dataset.s, respPor: S.pid, respEm: new Date().toISOString()}); aviso(el.dataset.s === 'APROVADA' ? 'Troca aprovada. Escala atualizada.' : 'Troca recusada.'); },
+  cancAfast(el) { gravar('afast', el.dataset.id, null); }, delAfast(el) { gravar('afast', el.dataset.id, null); },
+  respAfast(el) { const a = C.afast[el.dataset.id]; gravar('afast', a.id, {...a, status: el.dataset.s, respPor: S.pid}); },
+  senha() { modal(`<form class="stack" data-f="senha"><h2>Trocar senha</h2><div class="field"><label for="s1">Senha atual</label><input id="s1" type="password" name="atual" required></div><div class="field"><label for="s2">Nova senha</label><input id="s2" type="password" name="nova" required minlength="4"></div><div class="row"><button type="button" class="btn grow" data-a="fechar">Cancelar</button><button class="btn primary grow">Salvar</button></div></form>`); },
+  pDia(el) { const n = +el.dataset.n; S.pDia = n ? addDias(S.pDia, n) : hoje(); desenhar(true); },
+  func(el, ev) { if (ev.target.closest('button')) return; S.func = el.dataset.id; S.view = 'func'; desenhar(true); },
+  pProf(el) { S.pProf = el.dataset.id; desenhar(true); },
+  novoProf() { formProf(); }, editProf(el) { formProf(C.profissionais[el.dataset.id]); },
+  remProf(el) { const p = C.profissionais[el.dataset.id]; confirmar('Remover ' + p.nome + '?', 'O acesso é bloqueado e o nome sai das listas e da escala. O histórico de ponto e checklists continua guardado.', 'Remover', () => { gravar('profissionais', p.id, {...p, removido: true}); aviso('Profissional removido.'); }); },
+  async resetSenha(el) { try { const r = await api('/api/senha_reset', {pid: el.dataset.id}); aviso('Senha redefinida para ' + r.senha + '.'); } catch (e) { aviso(e.status ? e.message : 'Sem conexão com a base.', true); } },
+  celula(el) { const p = C.profissionais[el.dataset.p], d = el.dataset.d, at = bruto(p.id, d);
+    modal(`<h2>${esc(p.nome)}</h2><p class="muted">${SEM_L(d)}, ${brL(d)} · atual: ${at ? esc(at) : 'vazio'}</p><div class="codes">${[...Object.keys(TURNOS), 'F', 'FE'].map(k => `<button data-a="setCel" data-p="${p.id}" data-d="${d}" data-c="${k}">${chip(k)}<span>${esc(rotulo(k))}</span></button>`).join('')}<button data-a="setCel" data-p="${p.id}" data-d="${d}" data-c=""><span class="code k-neutro">—</span><span>Limpar</span></button></div>
+      <p class="muted small">Férias, atestado, falta e licenças são lançados em Folgas e afastamentos.</p><button class="btn" data-a="fechar">Fechar</button>`, true); },
+  setCel(el) { const pid = el.dataset.p, d = el.dataset.d, ym = ymOf(d), id = pid + '_' + ym, e = C.escala[id] || {pid, ym, dias: {}}, dias = {...e.dias}, k = String(+d.slice(8));
+    if (el.dataset.c) dias[k] = el.dataset.c; else delete dias[k]; $('#modal').innerHTML = ''; gravar('escala', id, {...e, dias}); },
+  projetar() { const n = projetar(S.mes); aviso(n ? 'Escala projetada. Confira e ajuste.' : 'Não há mês anterior para usar de padrão.', !n); },
+  csv, imprimir() { window.print(); },
+  ajPonto(el) { const p = C.profissionais[el.dataset.p], d = el.dataset.d, r = pontoDe(p.id, d) || {}; const loc = iso => { if (!iso) return ''; const x = new Date(iso); return ymd(x) + 'T' + pad(x.getHours()) + ':' + pad(x.getMinutes()); };
+    modal(`<form class="stack" data-f="ajPonto"><h2>Ajustar ponto</h2><p class="muted">${esc(p.nome)} · ${brL(d)}</p><input type="hidden" name="pid" value="${p.id}"><input type="hidden" name="data" value="${d}">
+      <div class="field"><label for="j1">Entrada</label><input id="j1" type="datetime-local" name="e" value="${loc(r.e)}"></div><div class="field"><label for="j2">Saída</label><input id="j2" type="datetime-local" name="s" value="${loc(r.s)}"></div>
+      <p class="muted small">Deixe os dois campos vazios para apagar o registro do dia.</p><div class="row"><button type="button" class="btn grow" data-a="fechar">Cancelar</button><button class="btn primary grow">Salvar</button></div></form>`); },
+  itAdd(el) { lerEditor(); S.ed[S.cat][+el.dataset.g].itens.push(''); desenhar(true); const ins = $$(`[data-it="i"][data-g="${el.dataset.g}"]`); if (ins.length) ins[ins.length - 1].focus(); },
+  itRem(el) { lerEditor(); S.ed[S.cat][+el.dataset.g].itens.splice(+el.dataset.i, 1); desenhar(true); },
+  itSobe(el) { lerEditor(); const l = S.ed[S.cat][+el.dataset.g].itens, i = +el.dataset.i; if (i > 0) [l[i - 1], l[i]] = [l[i], l[i - 1]]; desenhar(true); },
+  itAddG() { lerEditor(); S.ed[S.cat].push({g: 'Novo grupo', itens: ['']}); desenhar(true); },
+  itRemG(el) { lerEditor(); const g = S.ed[S.cat][+el.dataset.g]; confirmar('Excluir o grupo ' + g.g + '?', 'Os ' + g.itens.length + ' itens do grupo saem do checklist depois de salvar.', 'Excluir', () => { S.ed[S.cat].splice(+el.dataset.g, 1); desenhar(true); }); },
+  itSalva() { lerEditor(); const limpo = {}; for (const c in S.ed) limpo[c] = S.ed[c].map(g => ({g: g.g.trim() || 'Sem nome', itens: g.itens.map(i => i.trim()).filter(Boolean)})).filter(g => g.itens.length);
+    S.ed = null; gravar('config', 'checklist', limpo); aviso('Checklist atualizado. Os celulares recebem a lista nova em instantes.'); }
+};
+function contarCk() { const total = $$('.ck-item').length, n = Object.keys(S.dr.m).length; $('#ckcont').textContent = n + ' de ' + total + ' itens'; $('#ckbar').style.width = pct(n, total) + '%'; }
+const F = {
+  async login(f) { try { const r = await api('/api/login', {usuario: f.usuario.value, senha: f.senha.value}); S.token = r.token; S.pid = r.pid; guarda.por('samu.sessao', {token: r.token, pid: r.pid}); S.view = ''; desenhar(true); sincronizar(); }
+    catch (e) { aviso(e.status ? e.message : 'Sem conexão com o computador da base.', true); } },
+  troca(f) { const p = eu(), data = f.data.value, entra = f.entra.value; if (!data) return aviso('Você não tem plantão lançado para trocar.', true);
+    const meu = efetivo(p.id, data), dele = efetivo(entra, data);
+    if (!eTrabalho(meu.code)) return aviso('Você não está escalado em ' + brL(data) + '.', true);
+    if (eTrabalho(dele.code)) return aviso(primeiroNome(nomeDe(entra)) + ' já está escalado nesse dia (' + dele.code + ').', true);
+    if (['FER', 'AT', 'LM', 'LP', 'LN', 'LG'].includes(dele.code)) return aviso(primeiroNome(nomeDe(entra)) + ' está afastado nesse dia (' + AUS[dele.code][0] + ').', true);
+    if (vals(C.trocas).some(t => t.sai === p.id && t.data === data && t.status === 'PENDENTE')) return aviso('Já existe um pedido de troca para esse plantão.', true);
+    const id = uid(); gravar('trocas', id, {id, sai: p.id, entra, data, code: meu.code, motivo: f.motivo.value.trim(), status: 'PENDENTE', criado: new Date().toISOString()}); aviso('Solicitação enviada. Aguardando aprovação.'); },
+  pedido(f) { if (f.ate.value < f.de.value) return aviso('A data final vem antes da inicial.', true); const id = uid();
+    gravar('afast', id, {id, pid: S.pid, tipo: f.tipo.value, de: f.de.value, ate: f.ate.value, obs: f.obs.value.trim(), status: 'PENDENTE', criado: new Date().toISOString()}); aviso('Pedido enviado para a gestão.'); },
+  afast(f) { if (f.ate.value < f.de.value) return aviso('A data final vem antes da inicial.', true); const id = uid();
+    gravar('afast', id, {id, pid: f.pid.value, tipo: f.tipo.value, de: f.de.value, ate: f.ate.value, obs: f.obs.value.trim(), status: 'APROVADO', criado: new Date().toISOString(), respPor: S.pid}); aviso('Lançado.'); },
+  async senha(f) { try { await api('/api/senha', {atual: f.atual.value, nova: f.nova.value}); fechar(); aviso('Senha alterada.'); } catch (e) { aviso(e.status ? e.message : 'Sem conexão com a base. Tente de novo no Wi-Fi da base.', true); } },
+  prof(f) { const usuario = f.usuario.value.trim().toLowerCase(), id = f.id.value || 'p' + uid();
+    if (vals(C.profissionais).some(x => x.id !== id && !x.removido && (x.usuario || '').toLowerCase() === usuario)) return aviso('Já existe alguém com o usuário ' + usuario + '.', true);
+    const p = {...(C.profissionais[id] || {}), id, nome: f.nome.value.trim(), cat: f.cat.value, funcao: f.funcao.value.trim(), usuario, coren: f.coren.value.trim(), hIni: f.hIni.value, hFim: f.hFim.value, gestor: f.gestor.checked};
+    if (id === S.pid && !p.gestor) return aviso('Você não pode tirar o seu próprio acesso de gestor.', true);
+    $('#modal').innerHTML = ''; S.cat = p.cat; gravar('profissionais', id, p); aviso('Profissional salvo.'); },
+  ajPonto(f) { const pid = f.pid.value, d = f.data.value, id = pid + '_' + d, ant = pontoDe(pid, d) || {};
+    $('#modal').innerHTML = ''; if (!f.e.value && !f.s.value) { if (C.ponto[id]) gravar('ponto', id, null); return; }
+    if (!f.e.value) return aviso('Informe a entrada.', true);
+    gravar('ponto', id, {id, pid, data: d, e: new Date(f.e.value).toISOString(), s: f.s.value ? new Date(f.s.value).toISOString() : null, code: ant.code || efetivo(pid, d).code || '', man: true}); aviso('Ponto ajustado.'); }
+};
+document.addEventListener('click', ev => { const el = ev.target.closest('[data-a]'); if (el && A[el.dataset.a]) A[el.dataset.a](el, ev); });
+document.addEventListener('submit', ev => { const f = ev.target.closest('form[data-f]'); if (!f) return; ev.preventDefault(); F[f.dataset.f](f); });
+document.addEventListener('input', ev => { const el = ev.target; if (el.dataset.ck && S.dr) { if (el.dataset.ck === 'o') S.dr.o[el.closest('.ck-item').dataset.k] = el.value; else S.dr[el.dataset.ck] = el.value; } });
+document.addEventListener('change', ev => { const el = ev.target; if (el.dataset.g && el.dataset.g in S && !el.dataset.it) { S[el.dataset.g] = el.value || (el.dataset.g === 'pDia' ? hoje() : ''); el.blur(); desenhar(true); } });
+document.addEventListener('focusout', () => setTimeout(() => { if (S.sujo) desenhar(); }, 150));
+window.addEventListener('online', sincronizar);
+
+// ------------------------------------------------------------------ demonstração
+guarda.ler = (k, d) => d; guarda.por = () => {}; guarda.tirar = () => {};
+A.csv = () => aviso('No sistema instalado, este botão baixa a planilha do mês.');
+A.imprimir = () => aviso('No sistema instalado, este botão imprime ou salva em PDF.');
+A.sair = () => demoAba('como');
+const PERS = {};
+function demoAba(aba) {
+  $$('.demobar button').forEach(b => b.classList.toggle('on', b.dataset.aba === aba));
+  $('#como').hidden = aba !== 'como'; $('#app').hidden = aba === 'como'; $('#modal').innerHTML = '';
+  if (aba === 'como') { window.scrollTo(0, 0); return; }
+  S.token = 'demo'; S.pid = PERS[aba]; S.modo = ''; S.view = ''; S.dr = null; S.ed = null; S.mes = ymOf(hoje()); $('#app').dataset.v = ''; desenhar(true);
+}
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-aba]'); if (b) demoAba(b.dataset.aba); });
+(async function () {
+  const SEED = JSON.parse($('#seed').textContent);
+  for (const col in SEED) for (const id in SEED[col]) dPut(col, id, SEED[col][id]);
+  S.token = 'demo'; S.pid = 'e01'; $('#app').hidden = true;
+  await sincronizar();
+  const hj = hoje(), agora = new Date();
+  if (!mesTemEscala(ymOf(hj))) { projetar(ymOf(hj)); await sincronizar(); }
+  let sem = 20261202; const rnd = () => { sem |= 0; sem = sem + 0x6D2B79F5 | 0; let t = Math.imul(sem ^ sem >>> 15, 1 | sem); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const dia = c => vals(C.profissionais).find(p => p.cat === c && !p.vaga && !p.gestor && (TURNOS[efetivo(p.id, hj).code] || {n: 1}).n === 0);
+  PERS.condutor = (dia('condutor') || profs('condutor')[0]).id; PERS.enfermagem = (dia('enfermagem') || profs('enfermagem').find(p => !p.gestor)).id; PERS.gestor = 'e01';
+  const OBS = {rep: ['Reposto do almoxarifado', 'Troquei pelo reserva', 'Completei o nível', 'Reposto após ocorrência'], nc: ['Precisa de manutenção', 'Em falta no almoxarifado', 'Funcionando com falha', 'Vencimento próximo']};
+  const ck = (p, d, tipo, ts) => { const pend = []; let total = 0;
+    modelo(p.cat).forEach(g => g.itens.forEach(it => { total++; const r = rnd(); if (r < 0.05) pend.push({g: g.g, i: it, s: 'rep', o: OBS.rep[Math.floor(rnd() * 4)]});
+      else if (r < 0.062) { const x = {g: g.g, i: it, s: 'nc', o: OBS.nc[Math.floor(rnd() * 4)]}; if (d < addDias(hj, -1)) Object.assign(x, {r: true, rPor: 'e01', rEm: ts}); pend.push(x); } }));
+    const h = horario(p, efetivo(p.id, d).code), id = p.id + '_' + new Date(ts).getTime().toString(36) + tipo[0];
+    dPut('checklists', id, {id, pid: p.id, ts, data: d, tipo, cat: p.cat, vtr: VIATURAS.includes(h.vtr) ? h.vtr : VIATURAS[0], km: String(84000 + Math.floor(rnd() * 900)), comb: COMB[1 + Math.floor(rnd() * 4)], total, nOk: total - pend.length, pend, obs: ''}); };
+  for (let k = 12; k >= 0; k--) { const d = addDias(hj, -k);
+    for (const p of profs()) { if (p.vaga) continue; const ef = efetivo(p.id, d), h = horario(p, ef.code); if (!h) continue;
+      if (k === 0 && (p.id === PERS.condutor || p.id === PERS.enfermagem)) continue;
+      const ini = pd(d); ini.setMinutes(minutos(h.ini) + Math.round(rnd() * 22 - 12)); if (ini > agora || rnd() < 0.05) continue;
+      const fim = new Date(ini.getTime() + h.h * 3600e3 + rnd() * 30 * 60e3), saiu = fim <= agora;
+      dPut('ponto', p.id + '_' + d, {id: p.id + '_' + d, pid: p.id, data: d, e: ini.toISOString(), s: saiu ? fim.toISOString() : null, code: ef.code});
+      if (ef.code === 'P') continue;
+      if (rnd() < 0.93) ck(p, d, 'entrada', new Date(ini.getTime() + 7 * 60e3).toISOString());
+      if (saiu && rnd() < 0.7) ck(p, d, 'saida', new Date(fim.getTime() - 12 * 60e3).toISOString()); } }
+  const c1 = C.profissionais[PERS.condutor], prox = proximos(c1.id, 4)[2], colega = prox && profs('condutor').find(x => !x.vaga && x.id !== c1.id && !efetivo(x.id, prox.data).code);
+  if (colega) dPut('trocas', 'demo1', {id: 'demo1', sai: c1.id, entra: colega.id, data: prox.data, code: prox.code, motivo: 'Consulta médica do filho', status: 'PENDENTE', criado: new Date(agora - 5 * 3600e3).toISOString()});
+  const e1 = profs('enfermagem').find(p => !p.gestor && p.id !== PERS.enfermagem);
+  dPut('afast', 'demo2', {id: 'demo2', pid: e1.id, tipo: 'F', de: addDias(hj, 6), ate: addDias(hj, 6), obs: 'Compensação de plantão extra', status: 'PENDENTE', criado: agora.toISOString()});
+  await sincronizar(); S.pDia = hj; demoAba(document.documentElement.dataset.inicio || 'como');
+  setInterval(sincronizar, 5000); setInterval(relogio, 10000);
+})();
+
+</script></body></html>
